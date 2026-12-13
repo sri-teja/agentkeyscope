@@ -385,3 +385,22 @@ td { padding: 8px 12px 8px 0; }
   .row { gap: 14px; }
   .rules, .run, .isnt { margin-top: 44px; }
 }
+
+/* Smaller step pictures and headings */
+h1 { font-size: clamp(36px, 5.6vw, 60px); line-height: 1.02; letter-spacing: -0.035em; }
+.lede { font-size: 19px; }
+.how h2, .cover h2 { font-size: 30px; }
+h2 { font-size: 24px; letter-spacing: -0.02em; }
+.row, .row:nth-child(even) { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 32px; }
+.row-fig { padding: 16px; max-width: 520px; width: 100%; }
+.row:nth-child(even) .row-fig { justify-self: end; }
+.row-text h3 { font-size: 24px; letter-spacing: -0.02em; margin: 4px 0 6px; }
+.row-text p { font-size: 15px; }
+@media (max-width: 720px) {
+  h1 { font-size: 36px; }
+  .lede { font-size: 17px; }
+  .how h2, .cover h2 { font-size: 24px; }
+  h2 { font-size: 22px; }
+  .row-fig { max-width: none; }
+  .row-text h3 { font-size: 22px; }
+}
