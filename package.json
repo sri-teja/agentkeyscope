@@ -26,11 +26,19 @@
     "ai-agents",
     "claude-code",
     "mcp",
-    "least-privilege"
+    "least-privilege",
+    "cursor",
+    "codex",
+    "api-keys",
+    "guard"
   ],
   "repository": {
     "type": "git",
     "url": "git+https://github.com/sri-teja/agentkeyscope.git"
+  },
+  "homepage": "https://sri-teja.github.io/agentkeyscope/",
+  "bugs": {
+    "url": "https://github.com/sri-teja/agentkeyscope/issues"
   },
   "devDependencies": {
     "@types/node": "^22.20.8",
