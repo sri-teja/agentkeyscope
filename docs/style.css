@@ -449,3 +449,7 @@ main > section > h2::before { top: auto; bottom: 0; }
   background: var(--surface); color: var(--ink);
   border: 1.5px solid var(--ink); box-shadow: 2px 2px 0 var(--ink);
 }
+
+/* Smaller hero headline */
+h1 { font-size: clamp(32px, 4.2vw, 48px); line-height: 1.05; letter-spacing: -0.03em; }
+@media (max-width: 720px) { h1 { font-size: 30px; } }
