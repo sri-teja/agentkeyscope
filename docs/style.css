@@ -63,14 +63,11 @@ code { font-family: var(--mono); font-size: 0.9em; }
   display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr);
   gap: 48px; align-items: center; padding: 72px 0 56px;
 }
-.hero-fig { margin: 0; border-radius: 20px; padding: 32px; }
-.hero-fig svg { display: block; width: 100%; height: auto; }
 .wash {
   background-color: var(--sand);
   background-image: radial-gradient(var(--line-2) 1px, transparent 1px);
   background-size: 16px 16px;
 }
-.s-dash-soft { stroke-dasharray: 2 6; stroke-width: 1.5; }
 
 /* Commands strip, split by thin rules */
 .cmds {
@@ -320,3 +317,30 @@ tr.no td { color: var(--ink-3); }
   .step, .step + .step { padding: 24px 0 0; border-left: 0; }
   .step + .step { margin-top: 16px; border-top: 1px solid var(--line); }
 }
+
+/* Commands in the hero's right column: one per row */
+.hero-cmds { grid-template-columns: 1fr; margin-bottom: 0; }
+.hero-cmds .cmd-cell, .hero-cmds .cmd-cell:nth-child(even) { padding: 18px 0; border-left: 0; }
+.shot { margin-top: 24px; }
+
+/* Coverage: tables one after another */
+.tables { grid-template-columns: 1fr; gap: 48px; margin-top: 24px; }
+
+/* Nav: external-link icon and star button */
+.nav-right { display: flex; align-items: center; gap: 14px; }
+.navlink { display: inline-flex; align-items: center; gap: 4px; }
+.ext { width: 12px; height: 12px; }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.starbtn {
+  display: inline-flex; align-items: stretch; height: 30px;
+  border: 1.5px solid var(--ink); border-radius: 7px; overflow: hidden;
+  font-size: 13px; font-weight: 500; text-decoration: none; color: var(--ink);
+  box-shadow: 2px 2px 0 var(--ink); background: var(--surface);
+  transition: transform .12s ease, box-shadow .12s ease;
+}
+.starbtn:hover { transform: translate(-1px, -1px); box-shadow: 3px 3px 0 var(--ink); }
+.starbtn:active { transform: translate(2px, 2px); box-shadow: 0 0 0 var(--ink); }
+.star-l { display: inline-flex; align-items: center; gap: 5px; padding: 0 10px; background: var(--accent); }
+.star { width: 14px; height: 14px; }
+.star-count { display: inline-flex; align-items: center; padding: 0 10px; border-left: 1.5px solid var(--ink); font-variant-numeric: tabular-nums; }
+@media (prefers-reduced-motion: reduce) { .starbtn, .starbtn:hover, .starbtn:active { transition: none; transform: none; } }
