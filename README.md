@@ -43,6 +43,17 @@ Example output with `--check`:
                   · Zone Read
 ```
 
+## By agent
+
+After the list of keys, the report shows which ones each installed agent (Claude Code, Cursor, Codex) can reach, and how:
+
+```
+  Claude Code   reaches 1 of 1 keys  (1 Read deny rule, sandbox off, 1 MCP server)
+                  GitHub ghp_…ZZZZ: used directly by MCP server "github"
+```
+
+It reads each agent's own settings: Claude Code deny rules and sandbox, `.cursorignore`, Codex sandbox mode, and every MCP server config. A key counts as reachable unless the settings really block it, since shell commands usually get around file-level rules. Add `--md report.md` to save the report as Markdown.
+
 ## Where it looks
 
 - **Your project folder:** every text file, skipping dependencies, build output and binaries.
@@ -74,7 +85,7 @@ Also found and flagged, without permission checks yet: Stripe, Razorpay, Anthrop
 
 1. **Find** credentials an agent can read (done)
 2. **Check** what each one can do, using read-only provider calls (done)
-3. **Show** the blast radius per agent: what Claude Code, Cursor or Codex could delete or leak
+3. **Show** the blast radius per agent: what Claude Code, Cursor or Codex could delete or leak (done)
 4. **Fix** with narrowly scoped replacement tokens where the provider allows it
 5. **Guard** with a Claude Code hook that stops destructive provider API calls
 6. **MCP server and Claude Code plugin** so your agent can audit its own access
