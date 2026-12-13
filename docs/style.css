@@ -453,3 +453,7 @@ main > section > h2::before { top: auto; bottom: 0; }
 /* Smaller hero headline */
 h1 { font-size: clamp(32px, 4.2vw, 48px); line-height: 1.05; letter-spacing: -0.03em; }
 @media (max-width: 720px) { h1 { font-size: 30px; } }
+
+/* Open-in-new-tab icon on buttons */
+.btn .ext { width: 12px; height: 12px; margin-left: 6px; }
+.star-l .ext { width: 11px; height: 11px; margin-left: 1px; }
