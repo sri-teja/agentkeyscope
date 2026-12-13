@@ -5,6 +5,9 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self'; font-src 'self'; img-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0f0f0e" media="(prefers-color-scheme: dark)">
 <title>AgentKeyscope: see what your coding agent can reach</title>
 <meta name="description" content="Find the API keys your coding agent could pick up, and ask each provider what those keys can actually do. Local, open source, read-only.">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
@@ -14,7 +17,7 @@
 <body>
 
 <header class="nav">
-  <a class="brand" href="./"><span class="mark" aria-hidden="true"></span>AgentKeyscope</a>
+  <a class="brand" href="./"><img class="mark" src="logo.svg" width="24" height="24" alt="">AgentKeyscope</a>
   <a class="navlink" href="https://github.com/sri-teja/agentkeyscope">GitHub</a>
 </header>
 
@@ -45,11 +48,22 @@
                 <span class="ok">works: Cloudflare API token</span>
                   <span class="bad">✗</span> Workers Scripts Write
                   <span class="bad">✗</span> D1 Write
-                  <span class="dim">·</span> Zone Read
 
   <b>Stripe</b>        Test secret key
                 sk_t…Qa21  <span class="dim">in apps/web/.env.local:2</span>
-                <span class="dim">permissions not checked yet for Stripe</span></pre>
+
+<span class="dim">By agent:</span>
+
+  <b>Claude Code</b>   reaches 3 of 3 keys, 4 destructive permissions
+                  Cloudflare Tq7v…9xLm: Read is denied, but shell commands can still read it (sandbox off)
+  <b>Cursor</b>        reaches 3 of 3 keys, 4 destructive permissions
+  <b>Codex</b>         reaches 3 of 3 keys, 4 destructive permissions</pre>
+    </div>
+    <div class="term term-small">
+      <div class="term-bar"><span></span><span></span><span></span><code>Codex, with agentkeyscope guard installed</code></div>
+<pre><span class="dim">$</span> npx wrangler d1 execute app-prod --remote --command "DROP TABLE users"
+<span class="bad">Blocked:</span> agentkeyscope guard blocked this: it runs destructive SQL on a
+remote D1 database. Ask the user to run it themselves if it is really intended.</pre>
     </div>
   </section>
 
@@ -57,28 +71,71 @@
     <div class="step">
       <span class="num">01</span>
       <h2>Find</h2>
-      <p>Scans the project, CLI logins, agent and MCP configs, and shell history, then shows which keys Claude Code, Cursor and Codex can each reach. Works offline.</p>
+      <p>Scans the project, CLI logins, agent and MCP configs, and shell history, then shows which keys each agent can reach.</p>
+      <code class="cmd">scan</code>
     </div>
     <div class="step">
       <span class="num">02</span>
       <h2>Check</h2>
-      <p>Asks GitHub, Cloudflare, AWS, Google Cloud and Supabase what each key can do. Read-only, opt-in.</p>
+      <p>Asks each provider what a key can do, using read-only calls. Opt-in.</p>
+      <code class="cmd">scan --check</code>
     </div>
     <div class="step">
       <span class="num">03</span>
       <h2>Fix</h2>
-      <p>Gives you a narrower token, a deny policy or a command for each key. Hooks in Claude Code, Cursor and Codex stop destructive provider calls.</p>
+      <p>A narrower token, a deny policy or a command for each key, plus tighter agent settings.</p>
+      <code class="cmd">fix --check</code>
+    </div>
+    <div class="step">
+      <span class="num">04</span>
+      <h2>Guard</h2>
+      <p>A hook in each agent that stops calls which delete or wipe things at a provider.</p>
+      <code class="cmd">guard install</code>
     </div>
   </section>
 
-  <section class="rules" aria-label="Ground rules">
-    <h2>Ground rules</h2>
+  <section class="cover" aria-label="Coverage">
+    <h2>Coverage</h2>
+    <div class="tables">
+      <table>
+        <thead><tr><th>Agent</th><th>Reach report</th><th>Guard</th></tr></thead>
+        <tbody>
+          <tr><td>Claude Code</td><td>✓</td><td>Asks you</td></tr>
+          <tr><td>Cursor</td><td>✓</td><td>Refuses</td></tr>
+          <tr><td>Codex</td><td>✓</td><td>Refuses</td></tr>
+          <tr class="no"><td>Copilot, Windsurf, others</td><td>Not yet</td><td>Not yet</td></tr>
+        </tbody>
+      </table>
+      <table>
+        <thead><tr><th>Provider</th><th>Found</th><th>Checked</th><th>Fix</th></tr></thead>
+        <tbody>
+          <tr><td>GitHub</td><td>✓</td><td>✓</td><td>Prefilled token</td></tr>
+          <tr><td>Cloudflare</td><td>✓</td><td>✓</td><td>Prefilled token</td></tr>
+          <tr><td>AWS</td><td>✓</td><td>✓</td><td>Deny policy</td></tr>
+          <tr><td>Google Cloud, Firebase</td><td>✓</td><td>✓</td><td>Steps</td></tr>
+          <tr><td>Supabase</td><td>✓</td><td>✓</td><td>Steps</td></tr>
+          <tr class="no"><td>Stripe, OpenAI, Anthropic, Vercel, Neon, 10 more</td><td>✓</td><td>Not yet</td><td>Steps</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="rules" aria-label="What leaves your machine">
+    <h2>What leaves your machine</h2>
     <ul>
-      <li>Secrets are never printed in full.</li>
-      <li>Without <code>--check</code>, nothing leaves your machine.</li>
-      <li>With <code>--check</code>, each key goes only to its own provider, read-only.</li>
-      <li><code>fix</code> only writes local agent settings, and only with <code>--apply</code>.</li>
-      <li>No runtime dependencies. MIT licensed.</li>
+      <li><code>scan</code><span>Nothing. Secrets are never printed in full.</span></li>
+      <li><code>scan --check</code><span>Each key, sent only to the provider that issued it, for read-only calls. Any other host is refused.</span></li>
+      <li><code>fix</code><span>Nothing. It gives you links and commands; you run them. <code>--apply</code> writes local agent settings only.</span></li>
+      <li><code>guard</code><span>Nothing. The hook runs locally on each command.</span></li>
+    </ul>
+  </section>
+
+  <section class="isnt" aria-label="What it isn't">
+    <h2>What it isn't</h2>
+    <ul>
+      <li>Not a sandbox. Guard is a safety net, and an agent can phrase a command in a way it won't recognise.</li>
+      <li>Not a guard against local damage like <code>rm -rf</code>. <a href="https://github.com/Dicklesworthstone/destructive_command_guard">dcg</a> covers that, and works alongside this.</li>
+      <li>Not a git-history scanner. <a href="https://github.com/trufflesecurity/trufflehog">TruffleHog</a> finds keys that leaked into commits.</li>
     </ul>
   </section>
 
