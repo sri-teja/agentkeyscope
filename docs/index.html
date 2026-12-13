@@ -10,8 +10,8 @@
 <meta name="description" content="Find the keys your coding agent can read, and what each one can do. Local, open source.">
 <link rel="icon" href="mark-shield.svg" type="image/svg+xml">
 <link rel="preload" href="fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="style.css?v=202612131349">
-<script src="stars.js?v=202612131349" defer></script>
+<link rel="stylesheet" href="style.css?v=202612131359">
+<script src="site.js?v=202612131359" defer></script>
 </head>
 <body>
 <svg class="defs" aria-hidden="true" width="0" height="0">
@@ -43,22 +43,26 @@
     </div>
     <div class="cmds hero-cmds" aria-label="Commands">
     <div class="cmd-cell">
+      <span class="cmd-label">Install</span>
+      <div class="cmd-box"><code>npm install -g agentkeyscope</code><button class="copy" type="button" data-copy="npm install -g agentkeyscope" aria-label="Copy command" hidden><svg viewBox="0 0 16 16" aria-hidden="true"><rect x="5" y="5" width="8.5" height="8.5" rx="1.6" fill="none" stroke="currentColor" stroke-width="1.4"/><path d="M10.5 3.2V3a1.5 1.5 0 0 0-1.5-1.5H3A1.5 1.5 0 0 0 1.5 3v6A1.5 1.5 0 0 0 3 10.5h.2" fill="none" stroke="currentColor" stroke-width="1.4"/></svg></button></div>
+    </div>
+    <div class="cmd-cell">
       <span class="cmd-label">01&nbsp;&nbsp;Find keys</span>
-      <code>npx github:sri-teja/agentkeyscope scan</code>
+      <div class="cmd-box"><code>agentkeyscope scan</code><button class="copy" type="button" data-copy="agentkeyscope scan" aria-label="Copy command" hidden><svg viewBox="0 0 16 16" aria-hidden="true"><rect x="5" y="5" width="8.5" height="8.5" rx="1.6" fill="none" stroke="currentColor" stroke-width="1.4"/><path d="M10.5 3.2V3a1.5 1.5 0 0 0-1.5-1.5H3A1.5 1.5 0 0 0 1.5 3v6A1.5 1.5 0 0 0 3 10.5h.2" fill="none" stroke="currentColor" stroke-width="1.4"/></svg></button></div>
     </div>
     <div class="cmd-cell">
       <span class="cmd-label">02&nbsp;&nbsp;Check what they can do</span>
-      <code>npx github:sri-teja/agentkeyscope scan --check</code>
+      <div class="cmd-box"><code>agentkeyscope scan --check</code><button class="copy" type="button" data-copy="agentkeyscope scan --check" aria-label="Copy command" hidden><svg viewBox="0 0 16 16" aria-hidden="true"><rect x="5" y="5" width="8.5" height="8.5" rx="1.6" fill="none" stroke="currentColor" stroke-width="1.4"/><path d="M10.5 3.2V3a1.5 1.5 0 0 0-1.5-1.5H3A1.5 1.5 0 0 0 1.5 3v6A1.5 1.5 0 0 0 3 10.5h.2" fill="none" stroke="currentColor" stroke-width="1.4"/></svg></button></div>
     </div>
     <div class="cmd-cell">
       <span class="cmd-label">03&nbsp;&nbsp;Narrow them</span>
-      <code>npx github:sri-teja/agentkeyscope fix --check</code>
+      <div class="cmd-box"><code>agentkeyscope fix --check</code><button class="copy" type="button" data-copy="agentkeyscope fix --check" aria-label="Copy command" hidden><svg viewBox="0 0 16 16" aria-hidden="true"><rect x="5" y="5" width="8.5" height="8.5" rx="1.6" fill="none" stroke="currentColor" stroke-width="1.4"/><path d="M10.5 3.2V3a1.5 1.5 0 0 0-1.5-1.5H3A1.5 1.5 0 0 0 1.5 3v6A1.5 1.5 0 0 0 3 10.5h.2" fill="none" stroke="currentColor" stroke-width="1.4"/></svg></button></div>
     </div>
     <div class="cmd-cell">
       <span class="cmd-label">04&nbsp;&nbsp;Block destructive calls</span>
-      <code>npx github:sri-teja/agentkeyscope guard install</code>
+      <div class="cmd-box"><code>agentkeyscope guard install</code><button class="copy" type="button" data-copy="agentkeyscope guard install" aria-label="Copy command" hidden><svg viewBox="0 0 16 16" aria-hidden="true"><rect x="5" y="5" width="8.5" height="8.5" rx="1.6" fill="none" stroke="currentColor" stroke-width="1.4"/><path d="M10.5 3.2V3a1.5 1.5 0 0 0-1.5-1.5H3A1.5 1.5 0 0 0 1.5 3v6A1.5 1.5 0 0 0 3 10.5h.2" fill="none" stroke="currentColor" stroke-width="1.4"/></svg></button></div>
     </div>
-    <p class="cmd-note">No install. Node.js 22.18+.</p>
+    <p class="cmd-note">Or try it without installing: <code>npx agentkeyscope scan</code>. Node.js 22.18+.</p>
     </div>
   </section>
 
@@ -252,10 +256,11 @@ remote D1 database. Ask the user to run it themselves if it is really intended.<
   <section class="run" id="run">
     <h2>Run it</h2>
     <p>Node.js 22.18+.</p>
-<pre class="code">cd your-project
-npx github:sri-teja/agentkeyscope scan --check
-npx github:sri-teja/agentkeyscope fix --check
-npx github:sri-teja/agentkeyscope guard install</pre>
+<div class="code-wrap"><pre class="code">npm install -g agentkeyscope
+cd your-project
+agentkeyscope scan --check
+agentkeyscope fix --check
+agentkeyscope guard install</pre><button class="copy" type="button" data-copy="npm install -g agentkeyscope&#10;cd your-project&#10;agentkeyscope scan --check&#10;agentkeyscope fix --check&#10;agentkeyscope guard install" aria-label="Copy commands" hidden><svg viewBox="0 0 16 16" aria-hidden="true"><rect x="5" y="5" width="8.5" height="8.5" rx="1.6" fill="none" stroke="currentColor" stroke-width="1.4"/><path d="M10.5 3.2V3a1.5 1.5 0 0 0-1.5-1.5H3A1.5 1.5 0 0 0 1.5 3v6A1.5 1.5 0 0 0 3 10.5h.2" fill="none" stroke="currentColor" stroke-width="1.4"/></svg></button></div>
   </section>
 </main>
 

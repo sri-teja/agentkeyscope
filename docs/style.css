@@ -457,3 +457,26 @@ h1 { font-size: clamp(32px, 4.2vw, 48px); line-height: 1.05; letter-spacing: -0.
 /* Open-in-new-tab icon on buttons */
 .btn .ext { width: 12px; height: 12px; margin-left: 6px; }
 .star-l .ext { width: 11px; height: 11px; margin-left: 1px; }
+
+/* Command boxes with a copy button */
+.cmd-box {
+  display: flex; align-items: center; gap: 4px;
+  background: var(--surface); border: 1.5px solid var(--ink); border-radius: 6px;
+  box-shadow: 2px 2px 0 var(--ink); min-width: 0;
+}
+.cmd-box code, .hero-cmds .cmd-box code {
+  flex: 1; min-width: 0; border: 0; box-shadow: none; background: none; border-radius: 0;
+}
+.copy {
+  flex: none; display: inline-flex; align-items: center; justify-content: center;
+  width: 30px; height: 30px; margin-right: 3px; padding: 0;
+  border: 0; border-radius: 5px; background: none; color: var(--ink-3); cursor: pointer;
+}
+.copy svg { width: 15px; height: 15px; }
+.copy:hover { color: var(--ink); background: var(--sand); }
+.copy:focus-visible { outline: 2px solid var(--ink); outline-offset: 1px; }
+.copy.done { color: var(--ok); }
+.copy.done svg { display: none; }
+.copy.done::after { content: "✓"; font-size: 14px; font-weight: 600; }
+.code-wrap { position: relative; }
+.code-wrap .copy { position: absolute; top: 10px; right: 10px; background: var(--surface); border: 1px solid var(--line-2); }

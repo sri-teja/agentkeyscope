@@ -8,21 +8,17 @@ Coding agents read whatever files they can open. If an API key with full access 
 
 ## Try it
 
-Not on npm yet. Until the first release, `npx` builds it straight from GitHub (Node.js 22.18+):
+Needs Node.js 22.18+.
 
 ```bash
-npx github:sri-teja/agentkeyscope scan ~/code/app --no-home
-npx github:sri-teja/agentkeyscope scan ~/code/app --check   # ask each provider what the keys can do
+npm install -g agentkeyscope
+agentkeyscope scan                 # the current folder, plus well-known files in your home folder
+agentkeyscope scan ~/code/app --no-home
+agentkeyscope scan --check         # also ask each provider what each key can do
+agentkeyscope scan --json
 ```
 
-After the first release:
-
-```bash
-npx agentkeyscope scan            # the current folder, plus well-known files in your home folder
-npx agentkeyscope scan ~/code/app --no-home
-npx agentkeyscope scan --check    # also ask each provider what each key can do
-npx agentkeyscope scan --json
-```
+Or without installing: `npx agentkeyscope scan`. Install it globally before `guard install`, so the hook points at a stable copy.
 
 Example output with `--check`:
 
