@@ -348,3 +348,40 @@ tr.no td { color: var(--ink-3); }
 
 @media (max-width: 440px) { .nav-right .navlink { display: none; } }
 .nav { gap: 16px; }
+
+/* Compact spacing */
+.hero { padding: 48px 0 32px; }
+.shot { padding: 40px; }
+.term pre { font-size: 13px; line-height: 1.5; padding: 16px 20px 18px; }
+.term-small { margin-top: 12px; }
+.how, .cover { margin-top: 72px; }
+.how h2, .cover h2 { font-size: 40px; margin-bottom: 16px; }
+h2 { font-size: 30px; margin: 6px 0 4px; }
+.rows { gap: 16px; margin-top: 20px; }
+.row { gap: 40px; }
+.row-fig { padding: 24px; }
+.row-text h3 { font-size: 34px; margin: 6px 0 8px; }
+.row-text p { font-size: 16px; }
+.row-text .cmd { margin-top: 14px; }
+.tables { gap: 28px; margin-top: 12px; }
+td { padding: 8px 12px 8px 0; }
+.rules, .run, .isnt { margin-top: 56px; }
+.rules ul { margin-top: 10px; }
+.rules li { padding: 10px 0; }
+.isnt ul { margin-top: 10px; }
+.isnt li { padding: 2px 0; }
+.run p { margin-bottom: 10px; }
+.foot { margin-top: 64px; }
+@media (max-width: 720px) {
+  .hero { padding: 32px 0 24px; }
+  .shot { padding: 12px; }
+  .term pre { font-size: 11px; padding: 14px; }
+  .how, .cover { margin-top: 56px; }
+  .how h2, .cover h2 { font-size: 30px; }
+  h2 { font-size: 26px; }
+  .row-fig { padding: 12px; }
+  .row-text h3 { font-size: 28px; }
+  .rows { gap: 32px; }
+  .row { gap: 14px; }
+  .rules, .run, .isnt { margin-top: 44px; }
+}
