@@ -214,7 +214,7 @@ h2 { margin: 10px 0 8px; font-size: 22px; font-weight: 400; letter-spacing: -0.0
 .ts { font: 12px var(--font); fill: var(--ink-3); }
 .tb { font: 600 13px var(--font); fill: var(--ink); }
 .tl { font: 500 11px var(--font); fill: var(--ink-3); letter-spacing: .06em; text-transform: uppercase; }
-.tterm { font: 11px var(--mono); fill: #e8e6df; }
+.tterm { font: 10px var(--mono); fill: #e8e6df; }
 .tb-dark { font: 600 13px var(--font); fill: #141414; }
 .tb-inv { font: 600 13px var(--font); fill: var(--paper); }
 .f-surface { fill: var(--surface); }
