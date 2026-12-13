@@ -70,6 +70,20 @@ agentkeyscope fix --check --apply  # also write the agent settings it suggests
 
 With `--apply` it also writes local agent settings. For Claude Code, that's Read deny rules for each file holding a key in `.claude/settings.json`, plus turning the sandbox on so shell commands follow the same rules. For Cursor, it's `.cursorignore` lines. Existing settings are merged, never replaced.
 
+## Guard
+
+```bash
+agentkeyscope guard install          # this project (.claude/settings.json)
+agentkeyscope guard install --user   # every project (~/.claude/settings.json)
+agentkeyscope guard test "gh repo delete me/app --yes"
+```
+
+Adds a Claude Code hook that runs before every shell command and MCP tool call. When the agent is about to delete or wipe something at a provider, Claude Code asks you first. Add `--deny` to refuse those calls outright.
+
+It catches, among others: `gh repo delete` and `gh api -X DELETE`, force-pushing main, `wrangler delete` and destructive SQL on a `--remote` D1 database, `aws s3 rb` and `aws … delete-*`, `gcloud … delete`, `supabase db reset --linked`, `terraform destroy`, `kubectl delete`, `curl -X DELETE` to provider APIs, `DROP TABLE` through database clients, and MCP tools named `delete_*` or `drop_*` or sending destructive SQL.
+
+It is a safety net, not a sandbox: a determined command can be written in ways it won't recognise. It doesn't cover local file damage like `rm -rf`. If the guard itself fails, the call goes ahead and Claude Code's own permissions still apply. Cursor and Codex hooks are not supported yet.
+
 ## Where it looks
 
 - **Your project folder:** every text file, skipping dependencies, build output and binaries.
@@ -103,7 +117,7 @@ Also found and flagged, without permission checks yet: Stripe, Razorpay, Anthrop
 2. **Check** what each one can do, using read-only provider calls (done)
 3. **Show** the blast radius per agent: what Claude Code, Cursor or Codex could delete or leak (done)
 4. **Fix** with narrowly scoped replacement tokens where the provider allows it (done)
-5. **Guard** with a Claude Code hook that stops destructive provider API calls
+5. **Guard** with a Claude Code hook that stops destructive provider API calls (done)
 6. **MCP server and Claude Code plugin** so your agent can audit its own access
 
 ## Development

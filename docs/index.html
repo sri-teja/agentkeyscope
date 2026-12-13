@@ -67,7 +67,7 @@
     <div class="step">
       <span class="num">03</span>
       <h2>Fix</h2>
-      <p>Gives you a prefilled narrower token, a deny policy or a command for each key, and tightens agent settings. Never changes anything at a provider for you.</p>
+      <p>Gives you a narrower token, a deny policy or a command for each key. A Claude Code hook asks you before destructive provider calls.</p>
     </div>
   </section>
 
@@ -87,7 +87,9 @@
     <p>Needs Node.js 22.18 or later. Not on npm yet.</p>
 <pre class="code">git clone https://github.com/sri-teja/agentkeyscope
 cd agentkeyscope &amp;&amp; npm install &amp;&amp; npm run build
-node dist/cli.js scan --check</pre>
+node dist/cli.js scan --check
+node dist/cli.js fix --check
+node dist/cli.js guard install</pre>
   </section>
 </main>
 

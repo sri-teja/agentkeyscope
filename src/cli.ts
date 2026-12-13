@@ -13,6 +13,8 @@ import type { CheckResult } from './checkers/types.ts';
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { basename, dirname } from 'node:path';
 import { fixFor } from './fix/plan.ts';
+import { fileURLToPath } from 'node:url';
+import { runHook, withGuard, settingsPath, decide } from './guard/hook.ts';
 import { settingsChanges, type FileChange } from './fix/settings.ts';
 import { detectAgents } from './agents/index.ts';
 import { reach, toMarkdown, type AgentReach } from './agents/report.ts';
@@ -24,6 +26,11 @@ Usage:
                                 (default: current folder, plus well-known files in your home folder)
   agentkeyscope fix [folder]    Show how to narrow each key, and the agent settings that would
                                 keep agents away from them (add --check for exact steps)
+  agentkeyscope guard install [folder]
+                                Add a Claude Code hook that asks you before destructive
+                                provider calls (delete a repo, drop a database, terraform destroy)
+  agentkeyscope guard test "<command>"
+                                Show whether the guard would stop a command
 
 Options:
   --check      Also ask each provider what the credential can do (read-only calls,
@@ -32,6 +39,8 @@ Options:
   --json       Print findings as JSON
   --md <file>  Also write the per-agent report as Markdown
   --apply      With fix: write the agent settings changes it shows
+  --user       With guard install: add the hook for all projects (~/.claude/settings.json)
+  --deny       With guard: refuse destructive calls instead of asking you
   -h, --help   Show this help
 
 Secrets are never printed in full. Without --check, nothing leaves your machine.
@@ -91,12 +100,18 @@ async function main(argv: string[]) {
       json: { type: 'boolean', default: false },
       md: { type: 'string' },
       apply: { type: 'boolean', default: false },
+      user: { type: 'boolean', default: false },
+      deny: { type: 'boolean', default: false },
       help: { type: 'boolean', short: 'h', default: false },
     },
   });
   const [command, folder] = positionals;
   if (values.help || !command) {
     console.log(HELP);
+    return;
+  }
+  if (command === 'guard') {
+    await guard(positionals.slice(1), values.deny, values.user);
     return;
   }
   if (command !== 'scan' && command !== 'fix') {
@@ -210,6 +225,46 @@ function printChange(c: FileChange, root: string, apply: boolean) {
     writeFileSync(c.file, c.after);
   }
   console.log('');
+}
+
+async function guard(args: string[], deny: boolean, user: boolean) {
+  const [sub, arg] = args;
+  const mode = deny ? 'deny' : 'ask';
+  if (!sub) return runHook(mode);
+  if (sub === 'test') {
+    const out: any = decide({ tool_name: arg?.startsWith('mcp__') ? arg : 'Bash', tool_input: { command: arg ?? '' } }, mode);
+    console.log(out ? out.hookSpecificOutput.permissionDecisionReason : 'allowed: not a destructive provider call');
+    return;
+  }
+  if (sub !== 'install') {
+    console.error(`Unknown guard command: ${sub}\n\n${HELP}`);
+    process.exitCode = 2;
+    return;
+  }
+  const root = resolve(arg ?? '.');
+  const file = settingsPath(root, homedir(), user);
+  let current: any = {};
+  try {
+    current = JSON.parse(readFileSync(file, 'utf8'));
+  } catch (e: any) {
+    if (e?.code !== 'ENOENT') {
+      console.error(`Could not read ${file} as JSON, so it was left unchanged.`);
+      process.exitCode = 1;
+      return;
+    }
+  }
+  const self = fileURLToPath(import.meta.url);
+  const hookCommand = `"${process.execPath}" "${self}" guard${deny ? ' --deny' : ''}`;
+  const { settings, changed } = withGuard(current, hookCommand);
+  if (!changed) {
+    console.log(`The guard is already installed in ${pretty(file, root)}.`);
+    return;
+  }
+  mkdirSync(dirname(file), { recursive: true });
+  writeFileSync(file, JSON.stringify(settings, null, 2) + '\n');
+  console.log(`Installed the guard in ${pretty(file, root)}.`);
+  console.log(`Claude Code will ${deny ? 'refuse' : 'ask you before running'} destructive provider calls${user ? ' in every project' : ' in this project'}.`);
+  console.log('Restart Claude Code, or open /hooks, for it to take effect.');
 }
 
 await main(process.argv.slice(2));
