@@ -8,12 +8,11 @@ Coding agents read whatever files they can open. If an API key with full access 
 
 ## Try it
 
-Not on npm yet. Until the first release, run it from source (Node.js 22.18+):
+Not on npm yet. Until the first release, `npx` builds it straight from GitHub (Node.js 22.18+):
 
 ```bash
-git clone https://github.com/sri-teja/agentkeyscope && cd agentkeyscope && npm install && npm run build
-node dist/cli.js scan ~/code/app --no-home
-node dist/cli.js scan ~/code/app --check   # ask each provider what the keys can do
+npx github:sri-teja/agentkeyscope scan ~/code/app --no-home
+npx github:sri-teja/agentkeyscope scan ~/code/app --check   # ask each provider what the keys can do
 ```
 
 After the first release:

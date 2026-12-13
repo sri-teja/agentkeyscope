@@ -10,7 +10,7 @@
 <meta name="description" content="Find the API keys your coding agent could pick up, and ask each provider what those keys can actually do. Local, open source, read-only.">
 <link rel="icon" href="mark-shield.svg" type="image/svg+xml">
 <link rel="preload" href="fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="style.css?v=202612131319">
+<link rel="stylesheet" href="style.css?v=202612131322">
 </head>
 <body>
 <svg class="defs" aria-hidden="true" width="0" height="0">
@@ -55,11 +55,24 @@
     </figure>
   </section>
 
-  <section class="stats" aria-label="In numbers">
-    <div><b>31</b><span>kinds of key found</span></div>
-    <div><b>5</b><span>providers checked, read-only</span></div>
-    <div><b>3</b><span>agents guarded</span></div>
-    <div><b>0</b><span>network calls without <code>--check</code></span></div>
+  <section class="cmds" aria-label="Commands">
+    <div class="cmd-cell">
+      <span class="cmd-label">01&nbsp;&nbsp;Find the keys your agents can read</span>
+      <code>npx github:sri-teja/agentkeyscope scan</code>
+    </div>
+    <div class="cmd-cell">
+      <span class="cmd-label">02&nbsp;&nbsp;Ask each provider what they can do</span>
+      <code>npx github:sri-teja/agentkeyscope scan --check</code>
+    </div>
+    <div class="cmd-cell">
+      <span class="cmd-label">03&nbsp;&nbsp;Get exact steps to narrow them</span>
+      <code>npx github:sri-teja/agentkeyscope fix --check</code>
+    </div>
+    <div class="cmd-cell">
+      <span class="cmd-label">04&nbsp;&nbsp;Block destructive calls</span>
+      <code>npx github:sri-teja/agentkeyscope guard install</code>
+    </div>
+    <p class="cmd-note">No install needed: <code>npx</code> builds it from GitHub. Needs Node.js 22.18 or later.</p>
   </section>
 
   <section class="shot" aria-label="Example output">
@@ -323,12 +336,11 @@ remote D1 database. Ask the user to run it themselves if it is really intended.<
   <section class="run" id="run">
     <p class="eyebrow">[ 05 ]&nbsp;&nbsp;Run it</p>
     <h2>Run it</h2>
-    <p>Needs Node.js 22.18 or later. Not on npm yet.</p>
-<pre class="code">git clone https://github.com/sri-teja/agentkeyscope
-cd agentkeyscope &amp;&amp; npm install &amp;&amp; npm run build
-node dist/cli.js scan --check
-node dist/cli.js fix --check
-node dist/cli.js guard install</pre>
+    <p>Needs Node.js 22.18 or later. Not on npm yet; <code>npx</code> builds it straight from GitHub.</p>
+<pre class="code">cd your-project
+npx github:sri-teja/agentkeyscope scan --check
+npx github:sri-teja/agentkeyscope fix --check
+npx github:sri-teja/agentkeyscope guard install</pre>
   </section>
 </main>
 

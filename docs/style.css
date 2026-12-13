@@ -72,15 +72,20 @@ code { font-family: var(--mono); font-size: 0.9em; }
 }
 .s-dash-soft { stroke-dasharray: 2 6; stroke-width: 1.5; }
 
-/* Stats row, split by thin rules */
-.stats {
-  display: grid; grid-template-columns: repeat(4, 1fr);
-  border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); margin-bottom: 56px;
+/* Commands strip, split by thin rules */
+.cmds {
+  display: grid; grid-template-columns: repeat(2, minmax(0, 1fr));
+  border-top: 1px solid var(--line); margin-bottom: 56px;
 }
-.stats div { padding: 24px 24px 24px 0; }
-.stats div + div { padding-left: 24px; border-left: 1px solid var(--line); }
-.stats b { display: block; font: 400 56px/1 var(--font); letter-spacing: -0.04em; }
-.stats span { display: block; margin-top: 8px; font-size: 14px; color: var(--ink-2); }
+.cmd-cell { padding: 22px 24px 22px 0; border-bottom: 1px solid var(--line); min-width: 0; }
+.cmd-cell:nth-child(even) { padding-left: 24px; border-left: 1px solid var(--line); }
+.cmd-label { display: block; font-size: 14px; color: var(--ink-2); margin-bottom: 10px; }
+.cmd-cell code {
+  display: block; overflow-x: auto; white-space: nowrap;
+  padding: 10px 14px; border-radius: 8px;
+  background: #141814; color: #eef0e6; font-size: 13.5px;
+}
+.cmd-note { grid-column: 1 / -1; margin: 14px 0 0; font-size: 13px; color: var(--ink-3); }
 .eyebrow { margin: 0; font: 500 12px var(--mono); color: var(--ink-3); letter-spacing: .02em; }
 h1 {
   margin: 0;
@@ -285,9 +290,6 @@ tr.no td { color: var(--ink-3); }
   .hero { grid-template-columns: 1fr; gap: 32px; }
   .row, .row:nth-child(even) { grid-template-columns: 1fr; gap: 24px; }
   .row:nth-child(even) .row-fig { order: 0; }
-  .stats { grid-template-columns: repeat(2, 1fr); }
-  .stats div:nth-child(3) { padding-left: 0; border-left: 0; }
-  .stats div:nth-child(n+3) { border-top: 1px solid var(--line); }
 }
 @media (max-width: 960px) and (min-width: 721px) {
   .steps { grid-template-columns: repeat(2, 1fr); }
@@ -307,11 +309,10 @@ tr.no td { color: var(--ink-3); }
   .how h2, .cover h2 { font-size: 36px; }
   .row-text h3 { font-size: 36px; }
   .row-fig, .hero-fig { padding: 16px; border-radius: 14px; }
-  .stats b { font-size: 40px; }
-  .stats div, .stats div + div { padding: 18px 12px 18px 0; }
-  .stats div:nth-child(even) { padding-left: 12px; }
   .term pre { font-size: 11px; }
   .hero-mark { width: 64px; height: 64px; border-radius: 16px; margin-bottom: 24px; }
+  .cmds { grid-template-columns: 1fr; }
+  .cmd-cell, .cmd-cell:nth-child(even) { padding: 18px 0; border-left: 0; }
   .tables { grid-template-columns: 1fr; }
   .rules li { grid-template-columns: 1fr; gap: 4px; }
   td, th { padding-right: 8px; }
