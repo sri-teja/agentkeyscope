@@ -3,26 +3,41 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self'; font-src 'self'; img-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="color-scheme" content="light dark">
-<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#0f0f0e" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#f6f5ef" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0f120f" media="(prefers-color-scheme: dark)">
 <title>AgentKeyscope: see what your coding agent can reach</title>
 <meta name="description" content="Find the API keys your coding agent could pick up, and ask each provider what those keys can actually do. Local, open source, read-only.">
 <link rel="icon" href="mark-shield.svg" type="image/svg+xml">
 <link rel="preload" href="fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="style.css">
+<script src="theme.js"></script>
 </head>
 <body>
+<svg class="defs" aria-hidden="true" width="0" height="0">
+  <defs>
+    <symbol id="i-key" viewBox="0 0 16 16"><circle cx="5" cy="8" r="3.2" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M8.2 8H14.5M12 8v2.6M14.5 8v1.8" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></symbol>
+    <symbol id="i-shield" viewBox="0 0 32 32"><path d="M16 3 26 6.8v8c0 6.4-4.3 11.2-10 13.4C10.3 26 6 21.2 6 14.8v-8z"/></symbol>
+    <marker id="i-arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M1 1 9 5 1 9z" class="f-ink3"/></marker>
+  </defs>
+</svg>
 
 <header class="nav">
   <a class="brand" href="./"><img class="mark" src="mark-shield.svg" width="24" height="24" alt="">AgentKeyscope</a>
-  <a class="navlink" href="https://github.com/sri-teja/agentkeyscope">GitHub</a>
+  <div class="nav-right">
+    <a class="navlink" href="https://github.com/sri-teja/agentkeyscope">GitHub</a>
+    <button class="theme" id="theme-toggle" type="button" aria-label="Switch theme">
+      <svg class="moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.5 14.2A8.5 8.5 0 0 1 9.8 3.5a8.5 8.5 0 1 0 10.7 10.7z"/></svg>
+      <svg class="sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4"/></svg>
+    </button>
+  </div>
 </header>
 
 <main>
   <section class="hero">
+    <img class="hero-mark" src="mark-shield.svg" width="80" height="80" alt="AgentKeyscope logo: a shield guarding a key slot">
     <h1>See what your coding agent can reach.</h1>
     <p class="lede">Agents read the files around them. AgentKeyscope finds the keys they could pick up and asks each provider what those keys can actually do.</p>
     <div class="actions">
@@ -67,35 +82,182 @@ remote D1 database. Ask the user to run it themselves if it is really intended.<
     </div>
   </section>
 
-  <section class="steps" aria-label="How it works">
-    <div class="step">
-      <span class="num">01</span>
-      <h2>Find</h2>
-      <p>Scans the project, CLI logins, agent and MCP configs, and shell history, then shows which keys each agent can reach.</p>
-      <code class="cmd">scan</code>
-    </div>
-    <div class="step">
-      <span class="num">02</span>
-      <h2>Check</h2>
-      <p>Asks each provider what a key can do, using read-only calls. Opt-in.</p>
-      <code class="cmd">scan --check</code>
-    </div>
-    <div class="step">
-      <span class="num">03</span>
-      <h2>Fix</h2>
-      <p>A narrower token, a deny policy or a command for each key, plus tighter agent settings.</p>
-      <code class="cmd">fix --check</code>
-    </div>
-    <div class="step">
-      <span class="num">04</span>
-      <h2>Guard</h2>
-      <p>A hook in each agent that stops calls which delete or wipe things at a provider.</p>
-      <code class="cmd">guard install</code>
+  <section class="how" aria-labelledby="how-title">
+    <h2 id="how-title">How it works</h2>
+    <figure class="fig fig-wide">
+      <svg viewBox="0 0 960 270" role="img" aria-label="Keys in files on your machine are read by Claude Code, Cursor and Codex. The guard sits between the agents and the providers. Check asks each provider, read-only, what a key can do.">
+        <path d="M135 52C135 6 815 6 815 52" class="s-dash" fill="none" marker-end="url(#i-arrow)"/>
+        <rect x="372" y="10" width="216" height="26" rx="13" class="f-surface s-line"/>
+        <text x="480" y="28" text-anchor="middle" class="t">02 Check · read-only calls</text>
+
+        <rect x="20" y="56" width="230" height="168" rx="12" class="f-surface s-line"/>
+        <text x="38" y="82" class="ts">Your machine</text>
+        <g class="key-row"><use href="#i-key" x="36" y="96" width="16" height="16" class="c-bad"/><text x="60" y="109" class="t">.env</text></g>
+        <g class="key-row"><use href="#i-key" x="36" y="126" width="16" height="16" class="c-bad"/><text x="60" y="139" class="t">.mcp.json</text></g>
+        <g class="key-row"><use href="#i-key" x="36" y="156" width="16" height="16" class="c-bad"/><text x="60" y="169" class="t">~/.config/gh/hosts.yml</text></g>
+        <g class="key-row"><use href="#i-key" x="36" y="186" width="16" height="16" class="c-bad"/><text x="60" y="199" class="t">~/.aws/credentials</text></g>
+        <text x="135" y="254" text-anchor="middle" class="tl">01 Find · 03 Fix</text>
+
+        <path d="M250 140H300M300 140V84H330M300 140V140H330M300 140V196H330" class="s-ink3" fill="none"/>
+        <rect x="330" y="66" width="170" height="36" rx="18" class="f-surface s-line2"/><text x="415" y="89" text-anchor="middle" class="tb">Claude Code</text>
+        <rect x="330" y="122" width="170" height="36" rx="18" class="f-surface s-line2"/><text x="415" y="145" text-anchor="middle" class="tb">Cursor</text>
+        <rect x="330" y="178" width="170" height="36" rx="18" class="f-surface s-line2"/><text x="415" y="201" text-anchor="middle" class="tb">Codex</text>
+        <text x="415" y="254" text-anchor="middle" class="tl">Reach report</text>
+
+        <path d="M500 84H540V140M500 140H568M500 196H540V140" class="s-ink3" fill="none"/>
+        <use href="#i-shield" x="570" y="108" width="64" height="64" class="f-ink"/>
+        <rect x="593" y="131" width="18" height="18" rx="3.5" class="f-paper"/>
+        <text x="602" y="254" text-anchor="middle" class="tl">04 Guard</text>
+        <path d="M636 140H684" class="s-ink3" fill="none" marker-end="url(#i-arrow)"/>
+
+        <rect x="690" y="56" width="250" height="168" rx="12" class="f-surface s-line"/>
+        <text x="708" y="82" class="ts">Providers</text>
+        <text x="708" y="108" class="t">GitHub</text>
+        <text x="708" y="134" class="t">Cloudflare</text>
+        <text x="708" y="160" class="t">AWS</text>
+        <text x="708" y="186" class="t">Google Cloud</text>
+        <text x="708" y="212" class="t">Supabase</text>
+      </svg>
+    </figure>
+
+    <div class="cards">
+      <article class="card">
+        <figure class="fig">
+          <svg viewBox="0 0 400 210" role="img" aria-label="Four files holding keys: .env, .mcp.json, the gh login and AWS credentials, all reachable by Claude Code, Cursor and Codex.">
+            <rect x="16" y="16" width="368" height="148" rx="10" class="f-surface s-line"/>
+            <use href="#i-key" x="30" y="30" width="16" height="16" class="c-bad"/><text x="54" y="43" class="t">.env</text>
+            <rect x="236" y="28" width="66" height="20" rx="10" class="f-sand"/><text x="269" y="42" text-anchor="middle" class="tx">GitHub</text>
+            <rect x="306" y="28" width="66" height="20" rx="10" class="f-sand"/><text x="339" y="42" text-anchor="middle" class="tx">Cloudflare</text>
+            <path d="M16 60H384" class="s-line"/>
+            <use href="#i-key" x="30" y="66" width="16" height="16" class="c-bad"/><text x="54" y="79" class="t">.mcp.json</text>
+            <rect x="236" y="64" width="136" height="20" rx="10" class="f-sand"/><text x="304" y="78" text-anchor="middle" class="tx">MCP server "github"</text>
+            <path d="M16 96H384" class="s-line"/>
+            <use href="#i-key" x="30" y="102" width="16" height="16" class="c-bad"/><text x="54" y="115" class="t">~/.config/gh/hosts.yml</text>
+            <rect x="306" y="100" width="66" height="20" rx="10" class="f-sand"/><text x="339" y="114" text-anchor="middle" class="tx">GitHub</text>
+            <path d="M16 132H384" class="s-line"/>
+            <use href="#i-key" x="30" y="138" width="16" height="16" class="c-bad"/><text x="54" y="151" class="t">~/.aws/credentials</text>
+            <rect x="306" y="136" width="66" height="20" rx="10" class="f-sand"/><text x="339" y="150" text-anchor="middle" class="tx">AWS</text>
+            <text x="200" y="192" text-anchor="middle" class="ts">Claude Code, Cursor and Codex can each reach all 4</text>
+          </svg>
+        </figure>
+        <div class="card-body">
+          <span class="num">01</span>
+          <h3>Find</h3>
+          <p>Scans the project, CLI logins, agent and MCP configs, and shell history, then shows which keys each agent can reach. Works offline.</p>
+          <code class="cmd">agentkeyscope scan</code>
+        </div>
+      </article>
+
+      <article class="card">
+        <figure class="fig">
+          <svg viewBox="0 0 400 210" role="img" aria-label="A GitHub key is sent to GitHub with a read-only call. GitHub reports it can write to every repo and administer 41.">
+            <rect x="16" y="86" width="112" height="36" rx="18" class="f-surface s-line2"/>
+            <use href="#i-key" x="30" y="96" width="16" height="16" class="c-ink"/><text x="52" y="109" class="t">gho_…3kQz</text>
+            <path d="M128 104H192" class="s-ink3" fill="none" marker-end="url(#i-arrow)"/>
+            <text x="160" y="94" text-anchor="middle" class="tx">GET /user</text>
+            <text x="160" y="124" text-anchor="middle" class="tx">read-only</text>
+            <rect x="198" y="26" width="186" height="156" rx="10" class="f-surface s-line"/>
+            <circle cx="216" cy="50" r="4.5" class="f-ok"/><text x="228" y="54" class="tb">GitHub · works</text>
+            <path d="M198 68H384" class="s-line"/>
+            <text x="212" y="92" class="t c-bad-t">✗ write every repo</text>
+            <text x="212" y="118" class="t c-bad-t">✗ admin on 41 repos</text>
+            <text x="212" y="144" class="t c-bad-t">✗ edit workflows</text>
+            <text x="212" y="168" class="ts">· scopes: repo, workflow</text>
+          </svg>
+        </figure>
+        <div class="card-body">
+          <span class="num">02</span>
+          <h3>Check</h3>
+          <p>Asks GitHub, Cloudflare, AWS, Google Cloud and Supabase what each key can do. Read-only calls, sent only to the provider that issued the key. Opt-in.</p>
+          <code class="cmd">agentkeyscope scan --check</code>
+        </div>
+      </article>
+
+      <article class="card">
+        <figure class="fig">
+          <svg viewBox="0 0 400 210" role="img" aria-label="Before: a classic token with access to all repos, admin rights and no expiry. After: a fine-grained token for one repo, contents write only, expiring in 30 days.">
+            <rect x="16" y="22" width="164" height="166" rx="10" class="f-surface s-line"/>
+            <text x="32" y="48" class="ts">Before</text>
+            <text x="32" y="72" class="tb">Classic token</text>
+            <circle cx="37" cy="100" r="4" class="f-bad"/><text x="50" y="104" class="t">all repos</text>
+            <circle cx="37" cy="128" r="4" class="f-bad"/><text x="50" y="132" class="t">admin, delete</text>
+            <circle cx="37" cy="156" r="4" class="f-bad"/><text x="50" y="160" class="t">never expires</text>
+            <path d="M184 105H214" class="s-ink3" fill="none" marker-end="url(#i-arrow)"/>
+            <rect x="220" y="22" width="164" height="166" rx="10" class="f-surface s-ok"/>
+            <text x="236" y="48" class="ts">After</text>
+            <text x="236" y="72" class="tb">Fine-grained</text>
+            <circle cx="241" cy="100" r="4" class="f-ok"/><text x="254" y="104" class="t">app repo only</text>
+            <circle cx="241" cy="128" r="4" class="f-ok"/><text x="254" y="132" class="t">contents: write</text>
+            <circle cx="241" cy="156" r="4" class="f-ok"/><text x="254" y="160" class="t">30 days</text>
+          </svg>
+        </figure>
+        <div class="card-body">
+          <span class="num">03</span>
+          <h3>Fix</h3>
+          <p>A prefilled link to a narrower token, an AWS deny policy, or a command for each key. <code>--apply</code> also tightens agent settings. Never changes anything at a provider for you.</p>
+          <code class="cmd">agentkeyscope fix --check</code>
+        </div>
+      </article>
+
+      <article class="card">
+        <figure class="fig">
+          <svg viewBox="0 0 400 210" role="img" aria-label="An agent runs a DROP TABLE on a remote D1 database. The guard blocks it before it reaches the database.">
+            <rect x="16" y="16" width="368" height="40" rx="8" class="f-term"/>
+            <text x="30" y="41" class="tterm">$ wrangler d1 execute prod --remote "DROP TABLE users"</text>
+            <path d="M200 56V82" class="s-ink3" fill="none" marker-end="url(#i-arrow)"/>
+            <use href="#i-shield" x="176" y="84" width="48" height="48" class="f-ink"/>
+            <path d="M193 101l14 14M207 101l-14 14" class="s-paper-thick"/>
+            <text x="236" y="106" class="tb">Blocked</text>
+            <text x="236" y="124" class="ts">destructive SQL on a remote DB</text>
+            <path d="M200 134V160" class="s-dash" fill="none"/>
+            <rect x="140" y="162" width="120" height="32" rx="8" class="f-surface s-line faded"/>
+            <text x="200" y="183" text-anchor="middle" class="t faded">D1 · prod</text>
+          </svg>
+        </figure>
+        <div class="card-body">
+          <span class="num">04</span>
+          <h3>Guard</h3>
+          <p>A hook in Claude Code, Cursor and Codex that stops calls which delete or wipe things at a provider, before they run.</p>
+          <code class="cmd">agentkeyscope guard install</code>
+        </div>
+      </article>
     </div>
   </section>
 
   <section class="cover" aria-label="Coverage">
     <h2>Coverage</h2>
+    <figure class="fig fig-wide">
+      <svg viewBox="0 0 960 176" role="img" aria-label="Claude Code: hook in .claude/settings.json on PreToolUse, asks you. Cursor: hook in .cursor/hooks.json on beforeShellExecution and beforeMCPExecution, refuses. Codex: hook in .codex/hooks.json on PreToolUse, refuses.">
+        <text x="20" y="18" class="tl">Agent</text><text x="230" y="18" class="tl">Hook file</text><text x="510" y="18" class="tl">Runs before</text><text x="790" y="18" class="tl">On a destructive call</text>
+        <g>
+          <rect x="20" y="30" width="170" height="36" rx="18" class="f-surface s-line2"/><text x="105" y="53" text-anchor="middle" class="tb">Claude Code</text>
+          <path d="M190 48H224" class="s-ink3" fill="none" marker-end="url(#i-arrow)"/>
+          <rect x="230" y="30" width="240" height="36" rx="8" class="f-surface s-line"/><text x="246" y="53" class="t">.claude/settings.json</text>
+          <path d="M470 48H504" class="s-ink3" fill="none" marker-end="url(#i-arrow)"/>
+          <rect x="510" y="30" width="240" height="36" rx="8" class="f-surface s-line"/><text x="526" y="53" class="t">shell + MCP calls</text>
+          <path d="M750 48H784" class="s-ink3" fill="none" marker-end="url(#i-arrow)"/>
+          <rect x="790" y="30" width="150" height="36" rx="18" class="f-accent"/><text x="865" y="53" text-anchor="middle" class="tb-dark">asks you</text>
+        </g>
+        <g>
+          <rect x="20" y="82" width="170" height="36" rx="18" class="f-surface s-line2"/><text x="105" y="105" text-anchor="middle" class="tb">Cursor</text>
+          <path d="M190 100H224" class="s-ink3" fill="none" marker-end="url(#i-arrow)"/>
+          <rect x="230" y="82" width="240" height="36" rx="8" class="f-surface s-line"/><text x="246" y="105" class="t">.cursor/hooks.json</text>
+          <path d="M470 100H504" class="s-ink3" fill="none" marker-end="url(#i-arrow)"/>
+          <rect x="510" y="82" width="240" height="36" rx="8" class="f-surface s-line"/><text x="526" y="105" class="t">shell + MCP calls</text>
+          <path d="M750 100H784" class="s-ink3" fill="none" marker-end="url(#i-arrow)"/>
+          <rect x="790" y="82" width="150" height="36" rx="18" class="f-ink"/><text x="865" y="105" text-anchor="middle" class="tb-inv">refuses</text>
+        </g>
+        <g>
+          <rect x="20" y="134" width="170" height="36" rx="18" class="f-surface s-line2"/><text x="105" y="157" text-anchor="middle" class="tb">Codex</text>
+          <path d="M190 152H224" class="s-ink3" fill="none" marker-end="url(#i-arrow)"/>
+          <rect x="230" y="134" width="240" height="36" rx="8" class="f-surface s-line"/><text x="246" y="157" class="t">.codex/hooks.json</text>
+          <path d="M470 152H504" class="s-ink3" fill="none" marker-end="url(#i-arrow)"/>
+          <rect x="510" y="134" width="240" height="36" rx="8" class="f-surface s-line"/><text x="526" y="157" class="t">shell + MCP calls</text>
+          <path d="M750 152H784" class="s-ink3" fill="none" marker-end="url(#i-arrow)"/>
+          <rect x="790" y="134" width="150" height="36" rx="18" class="f-ink"/><text x="865" y="157" text-anchor="middle" class="tb-inv">refuses</text>
+        </g>
+      </svg>
+    </figure>
     <div class="tables">
       <table>
         <thead><tr><th>Agent</th><th>Reach report</th><th>Guard</th></tr></thead>
