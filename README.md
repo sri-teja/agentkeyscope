@@ -4,7 +4,7 @@
 
 Coding agents read whatever files they can open. If an API key with full access sits in a `.env` file, a config file or your shell history, your agent can use it, and one wrong guess can delete a production database. AgentKeyscope finds the credentials an agent could read, shows what each one can do, and helps you narrow them.
 
-> Status: early. The finder works today. Permission checks, fixes and the agent guard are being built ([roadmap](#roadmap)).
+> Status: early. Finding credentials and checking their permissions work today. Fixes and the agent guard are being built ([roadmap](#roadmap)).
 
 ## Try it
 
@@ -13,6 +13,7 @@ Not on npm yet. Until the first release, run it from source (Node.js 22.18+):
 ```bash
 git clone https://github.com/sri-teja/agentkeyscope && cd agentkeyscope && npm install && npm run build
 node dist/cli.js scan ~/code/app --no-home
+node dist/cli.js scan ~/code/app --check   # ask each provider what the keys can do
 ```
 
 After the first release:
@@ -20,21 +21,26 @@ After the first release:
 ```bash
 npx agentkeyscope scan            # the current folder, plus well-known files in your home folder
 npx agentkeyscope scan ~/code/app --no-home
+npx agentkeyscope scan --check    # also ask each provider what each key can do
 npx agentkeyscope scan --json
 ```
 
-Example output:
+Example output with `--check`:
 
 ```
-Found 2 credentials (2 with permission checks coming in v1):
+  GitHub        OAuth token (e.g. gh CLI login)
+                gho_…3kQz  [8f2c1a90b7de]  in ~/.config/gh/hosts.yml:3
+                works: GitHub user octo
+                  ✗ Can write to every repo you can access, including private ones (scope: repo)
+                  ✗ Admin on 41 repos (settings, secrets, deletion): octo/api, octo/web and 39 more
+                  · Scopes: repo, workflow, read:org
 
   Cloudflare    API token
-                aaaa…aaaa  [e33cdf9c7f71]  permissions: check coming in v1
-                in .env:1
-
-  GitHub        Personal access token (classic)
-                ghp_…AAAA  [49e7237e1146]  permissions: check coming in v1
-                in .env:2, deploy.sh:1
+                aaaa…aaaa  [e33cdf9c7f71]  in .env:1
+                works: Cloudflare API token
+                  ✗ Workers Scripts Write
+                  ✗ D1 Write
+                  · Zone Read
 ```
 
 ## Where it looks
@@ -42,15 +48,23 @@ Found 2 credentials (2 with permission checks coming in v1):
 - **Your project folder:** every text file, skipping dependencies, build output and binaries.
 - **Your home folder:** cloud CLI logins (AWS, Google Cloud, GitHub, Cloudflare Wrangler, Supabase), `.netrc`, `.npmrc`, Docker logins, agent and MCP configs (Claude Code, Claude desktop, Cursor, Codex, Gemini CLI), and shell history and profiles.
 
-## What it recognises
+## What it checks
 
-| Permissions checked in v1 | Found and flagged |
-| --- | --- |
-| Cloudflare, GitHub, AWS, Google Cloud / Firebase, Supabase | Stripe, Razorpay, Anthropic, OpenAI, Twilio, SendGrid, Shopify, Databricks, Slack, Neon, Fly.io, Vercel, Railway, npm, PEM private keys |
+`--check` is opt-in. Each credential goes only to the provider that issued it, and only these read-only calls are made. The tool refuses any other host.
+
+| Provider | Calls | Tells you |
+| --- | --- | --- |
+| GitHub | `GET /user`, `GET /user/repos` | Who the token is, its scopes, repos it can push to or administer |
+| Cloudflare | `GET /user/tokens/verify`, `GET /user/tokens/{id}`; if that's not allowed, `GET` lists of accounts, Workers, D1, R2 and zones. Wrangler logins: read from its config file, no call | Permission groups, or what it can list |
+| AWS | STS `GetCallerIdentity`, IAM `SimulatePrincipalPolicy` | The identity, and whether it may delete buckets, databases, servers or functions |
+| Google Cloud / Firebase | OAuth token exchange, `projects.testIamPermissions` (and `projects.list` for user logins) | Whether it may delete the project, buckets, databases, services or read secrets |
+| Supabase | `GET /rest/v1/` on the key's project, `GET /v1/projects` for access tokens | Tables it can wipe past row-level security, projects it can delete |
+
+Also found and flagged, without permission checks yet: Stripe, Razorpay, Anthropic, OpenAI, Twilio, SendGrid, Shopify, Databricks, Slack, Neon, Fly.io, Vercel, Railway, npm and PEM private keys.
 
 ## Promises
 
-- **Local only.** Credentials never leave your machine. The scan makes no network calls; permission checks (coming) will only call each provider's read-only endpoints, listed here before they ship.
+- **Local first.** A plain scan makes no network calls. With `--check`, each credential is sent only to its own provider, using the read-only calls listed above.
 - **Never printed in full.** Output shows the first and last 4 characters and a short fingerprint.
 - **Nothing changes without your yes.** Future fixes and guards are shown first and need your approval.
 - **No telemetry.** No usage data is sent anywhere.
@@ -59,7 +73,7 @@ Found 2 credentials (2 with permission checks coming in v1):
 ## Roadmap
 
 1. **Find** credentials an agent can read (done)
-2. **Check** what each one can do, using read-only provider calls
+2. **Check** what each one can do, using read-only provider calls (done)
 3. **Show** the blast radius per agent: what Claude Code, Cursor or Codex could delete or leak
 4. **Fix** with narrowly scoped replacement tokens where the provider allows it
 5. **Guard** with a Claude Code hook that stops destructive provider API calls

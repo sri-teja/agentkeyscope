@@ -12,7 +12,15 @@ export interface Place {
   line: number;
 }
 
+/**
+ * The raw secret, kept on the finding under a symbol so permission checkers
+ * can use it in memory. JSON.stringify and console output skip symbol keys,
+ * so it never appears in reports.
+ */
+export const SECRET: unique symbol = Symbol('secret');
+
 export interface Finding {
+  [SECRET]?: string;
   detector: string;
   provider: string;
   label: string;
@@ -45,8 +53,8 @@ export function scanText(
   text: string,
   file: string,
   list: Detector[] = defaultDetectors,
-): Array<Omit<Finding, 'places'> & { place: Place }> {
-  const out: Array<Omit<Finding, 'places'> & { place: Place }> = [];
+): Array<Omit<Finding, 'places'> & { place: Place; secret: string }> {
+  const out: Array<Omit<Finding, 'places'> & { place: Place; secret: string }> = [];
   for (const d of list) {
     if (d.pathHint && !d.pathHint.test(file)) continue;
     d.pattern.lastIndex = 0;
@@ -62,6 +70,7 @@ export function scanText(
         fingerprint: fingerprint(secret),
         checkable: d.checked,
         place: { file, line: lineAt(text, start) },
+        secret,
       });
     }
   }
@@ -87,8 +96,8 @@ export function scanFiles(files: string[], list: Detector[] = defaultDetectors):
           existing.places.push(hit.place);
         }
       } else {
-        const { place, ...rest } = hit;
-        byKey.set(key, { ...rest, places: [place] });
+        const { place, secret, ...rest } = hit;
+        byKey.set(key, { ...rest, places: [place], [SECRET]: secret });
       }
     }
   }
