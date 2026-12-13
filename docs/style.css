@@ -421,3 +421,21 @@ h2 { font-size: 24px; letter-spacing: -0.02em; }
   .shot { padding: 10px; }
   .term pre { font-size: 10.5px; padding: 12px; }
 }
+
+/* Smaller hero commands */
+.hero-cmds .cmd-cell, .hero-cmds .cmd-cell:nth-child(even) { padding: 12px 0; }
+.hero-cmds .cmd-label { font-size: 13px; margin-bottom: 6px; }
+.hero-cmds .cmd-cell code { font-size: 12px; padding: 8px 12px; border-radius: 6px; }
+.hero-cmds .cmd-note { font-size: 12px; margin-top: 10px; }
+
+/* Section headings: one per section, with a short lime rule above */
+main > section > h2 {
+  font-size: 26px; font-weight: 500; letter-spacing: -0.025em; line-height: 1.15;
+  margin: 0 0 16px; padding-top: 14px; position: relative;
+}
+main > section > h2::before {
+  content: ""; position: absolute; top: 0; left: 0;
+  width: 28px; height: 4px; border-radius: 2px; background: var(--accent);
+  box-shadow: 1px 1px 0 var(--ink);
+}
+@media (max-width: 720px) { main > section > h2 { font-size: 22px; } }
