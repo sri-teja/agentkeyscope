@@ -17,7 +17,8 @@
     "build": "tsc -p tsconfig.json",
     "typecheck": "tsc -p tsconfig.json --noEmit",
     "test": "node --test \"test/**/*.test.ts\"",
-    "scan": "node src/cli.ts scan"
+    "scan": "node src/cli.ts scan",
+    "prepare": "npm run build"
   },
   "keywords": [
     "security",
