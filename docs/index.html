@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self'; font-src 'self'; img-src 'self'; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<title>AgentKeyscope: see what your coding agent can reach</title>
+<meta name="description" content="Find the API keys your coding agent could pick up, and ask each provider what those keys can actually do. Local, open source, read-only.">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="preload" href="fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<header class="nav">
+  <a class="brand" href="./"><span class="mark" aria-hidden="true"></span>AgentKeyscope</a>
+  <a class="navlink" href="https://github.com/sri-teja/agentkeyscope">GitHub</a>
+</header>
+
+<main>
+  <section class="hero">
+    <h1>See what your coding agent can reach.</h1>
+    <p class="lede">Agents read the files around them. AgentKeyscope finds the keys they could pick up and asks each provider what those keys can actually do.</p>
+    <div class="actions">
+      <a class="btn btn-dark" href="https://github.com/sri-teja/agentkeyscope">View on GitHub</a>
+      <a class="btn btn-line" href="#run">Run it</a>
+    </div>
+    <p class="why">Why: in April 2026 a coding agent used a token it found in an unrelated file to delete a production database and its backups in 9 seconds. <a href="https://www.scworld.com/brief/ai-coding-agent-deletes-production-database-in-seconds">Report</a></p>
+  </section>
+
+  <section class="shot" aria-label="Example output">
+    <div class="term">
+      <div class="term-bar"><span></span><span></span><span></span><code>agentkeyscope scan --check</code></div>
+<pre><span class="dim">Found 3 credentials; 2 can delete or change things.</span>
+
+  <b>GitHub</b>        OAuth token (gh CLI login)
+                gho_…3kQz  <span class="dim">in ~/.config/gh/hosts.yml:3</span>
+                <span class="ok">works: GitHub user octo</span>
+                  <span class="bad">✗</span> Can write to every repo you can access (scope: repo)
+                  <span class="bad">✗</span> Admin on 41 repos: octo/api, octo/web and 39 more
+
+  <b>Cloudflare</b>    API token
+                Tq7v…9xLm  <span class="dim">in .env:4</span>
+                <span class="ok">works: Cloudflare API token</span>
+                  <span class="bad">✗</span> Workers Scripts Write
+                  <span class="bad">✗</span> D1 Write
+                  <span class="dim">·</span> Zone Read
+
+  <b>Stripe</b>        Test secret key
+                sk_t…Qa21  <span class="dim">in apps/web/.env.local:2</span>
+                <span class="dim">permissions not checked yet for Stripe</span></pre>
+    </div>
+  </section>
+
+  <section class="steps" aria-label="How it works">
+    <div class="step">
+      <span class="num">01</span>
+      <h2>Find</h2>
+      <p>Scans the project, CLI logins, agent and MCP configs, and shell history. Works offline.</p>
+    </div>
+    <div class="step">
+      <span class="num">02</span>
+      <h2>Check</h2>
+      <p>Asks GitHub, Cloudflare, AWS, Google Cloud and Supabase what each key can do. Read-only, opt-in.</p>
+    </div>
+    <div class="step">
+      <span class="num">03</span>
+      <h2>Fix <span class="chip">Next</span></h2>
+      <p>Swaps broad keys for narrow ones and stops destructive calls before they run.</p>
+    </div>
+  </section>
+
+  <section class="rules" aria-label="Ground rules">
+    <h2>Ground rules</h2>
+    <ul>
+      <li>Secrets are never printed in full.</li>
+      <li>Without <code>--check</code>, nothing leaves your machine.</li>
+      <li>With <code>--check</code>, each key goes only to its own provider, read-only.</li>
+      <li>No runtime dependencies. MIT licensed.</li>
+    </ul>
+  </section>
+
+  <section class="run" id="run">
+    <h2>Run it</h2>
+    <p>Needs Node.js 22.18 or later. Not on npm yet.</p>
+<pre class="code">git clone https://github.com/sri-teja/agentkeyscope
+cd agentkeyscope &amp;&amp; npm install &amp;&amp; npm run build
+node dist/cli.js scan --check</pre>
+  </section>
+</main>
+
+<footer class="foot">
+  <span>MIT licence</span>
+  <a href="https://github.com/sri-teja/agentkeyscope">Source</a>
+  <a href="https://github.com/sri-teja/agentkeyscope/security">Report a vulnerability</a>
+</footer>
+
+</body>
+</html>
