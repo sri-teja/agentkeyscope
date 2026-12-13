@@ -1,0 +1,38 @@
+{
+  "name": "agentkeyscope",
+  "version": "0.1.0",
+  "description": "See what your coding agent can reach: find the credentials on your machine, check what each one can really do, and narrow them.",
+  "license": "MIT",
+  "type": "module",
+  "bin": {
+    "agentkeyscope": "dist/cli.js"
+  },
+  "files": [
+    "dist"
+  ],
+  "engines": {
+    "node": ">=22.18"
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "test": "node --test \"test/**/*.test.ts\"",
+    "scan": "node src/cli.ts scan"
+  },
+  "keywords": [
+    "security",
+    "secrets",
+    "ai-agents",
+    "claude-code",
+    "mcp",
+    "least-privilege"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/sri-teja/agentkeyscope.git"
+  },
+  "devDependencies": {
+    "@types/node": "^22.20.8",
+    "typescript": "^7.0.2"
+  }
+}
