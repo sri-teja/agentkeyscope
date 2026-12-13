@@ -344,3 +344,6 @@ tr.no td { color: var(--ink-3); }
 .star { width: 14px; height: 14px; }
 .star-count { display: inline-flex; align-items: center; padding: 0 10px; border-left: 1.5px solid var(--ink); font-variant-numeric: tabular-nums; }
 @media (prefers-reduced-motion: reduce) { .starbtn, .starbtn:hover, .starbtn:active { transition: none; transform: none; } }
+
+@media (max-width: 440px) { .nav-right .navlink { display: none; } }
+.nav { gap: 16px; }
