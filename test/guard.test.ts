@@ -78,7 +78,7 @@ test('MCP: destructive tool names and SQL', () => {
   assert.deepEqual(checkMcp('mcp__linear__get_issue', { id: 'deleted-items' }), []);
 });
 
-import { decide, withGuard } from '../src/guard/hook.ts';
+import { decide, decideCursor, withCursorGuard, withGuard } from '../src/guard/hook.ts';
 
 test('hook: asks by default, denies in deny mode, ignores safe calls', () => {
   const bash = { tool_name: 'Bash', tool_input: { command: 'gh repo delete me/app --yes' } };
@@ -102,4 +102,29 @@ test('install: merges into existing hooks and does not duplicate', () => {
   assert.ok(c.changed);
   assert.equal(c.settings.hooks.PreToolUse.length, 2);
   assert.equal(c.settings.hooks.PreToolUse[1].hooks[0].command, cmd + ' --deny');
+});
+
+test('Codex: always deny (its hooks cannot ask); argv commands are joined', () => {
+  const out: any = decide({ tool_name: 'Bash', tool_input: { command: ['aws', 's3', 'rb', 's3://b'] } }, 'ask', 'codex');
+  assert.equal(out.hookSpecificOutput.permissionDecision, 'deny');
+  assert.deepEqual(Object.keys(out.hookSpecificOutput).sort(), ['hookEventName', 'permissionDecision', 'permissionDecisionReason']);
+});
+
+test('Cursor: shell and MCP payloads, deny with both message casings', () => {
+  const shell: any = decideCursor({ hook_event_name: 'beforeShellExecution', command: 'terraform destroy', cwd: '', workspace_roots: ['/w'] });
+  assert.equal(shell.permission, 'deny');
+  assert.ok(shell.user_message && shell.userMessage && shell.agent_message && shell.agentMessage);
+  const mcp: any = decideCursor({ hook_event_name: 'beforeMCPExecution', server: 'supabase', tool_name: 'execute_sql', tool_input: '{"query":"DROP TABLE users"}' });
+  assert.equal(mcp.permission, 'deny');
+  assert.match(mcp.agent_message, /supabase/);
+  assert.deepEqual(decideCursor({ hook_event_name: 'beforeShellExecution', command: 'npm test' }), { permission: 'allow' });
+  assert.deepEqual(decideCursor({ hook_event_name: 'beforeMCPExecution', server: 'github', tool_name: 'list_issues', tool_input: '{}' }), { permission: 'allow' });
+});
+
+test('Cursor install: both events, merged, no duplicates', () => {
+  const cmd = '"/n" "/x/agentkeyscope/dist/cli.js" guard --agent cursor';
+  const a = withCursorGuard({ version: 1, hooks: { beforeShellExecution: [{ command: 'other' }] } }, cmd);
+  assert.deepEqual(a.settings.hooks.beforeShellExecution, [{ command: 'other' }, { command: cmd }]);
+  assert.deepEqual(a.settings.hooks.beforeMCPExecution, [{ command: cmd }]);
+  assert.equal(withCursorGuard(a.settings, cmd).changed, false);
 });

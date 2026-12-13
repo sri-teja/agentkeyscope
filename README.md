@@ -73,16 +73,25 @@ With `--apply` it also writes local agent settings. For Claude Code, that's Read
 ## Guard
 
 ```bash
-agentkeyscope guard install          # this project (.claude/settings.json)
-agentkeyscope guard install --user   # every project (~/.claude/settings.json)
+agentkeyscope guard install          # this project, for every agent installed
+agentkeyscope guard install --user   # every project
+agentkeyscope guard install --agent cursor
 agentkeyscope guard test "gh repo delete me/app --yes"
 ```
 
-Adds a Claude Code hook that runs before every shell command and MCP tool call. When the agent is about to delete or wipe something at a provider, Claude Code asks you first. Add `--deny` to refuse those calls outright.
+Adds a hook to each installed agent that runs before every shell command and MCP tool call. When the agent is about to delete or wipe something at a provider, the hook steps in:
+
+| Agent | Hook file | What happens |
+| --- | --- | --- |
+| Claude Code | `.claude/settings.json` (PreToolUse) | Asks you first. `--deny` refuses instead. |
+| Cursor | `.cursor/hooks.json` (beforeShellExecution, beforeMCPExecution) | Refuses. Cursor's "ask" answer behaves differently across versions, so it isn't used. |
+| Codex | `.codex/hooks.json` (PreToolUse) | Refuses. Codex hooks can't ask yet. Trust the hook in `/hooks` first: Codex skips new hooks until you do. |
+
+With `--user`, the hooks go in the same files under your home folder (`$CODEX_HOME` for Codex if set).
 
 It catches, among others: `gh repo delete` and `gh api -X DELETE`, force-pushing main, `wrangler delete` and destructive SQL on a `--remote` D1 database, `aws s3 rb` and `aws … delete-*`, `gcloud … delete`, `supabase db reset --linked`, `terraform destroy`, `kubectl delete`, `curl -X DELETE` to provider APIs, `DROP TABLE` through database clients, and MCP tools named `delete_*` or `drop_*` or sending destructive SQL.
 
-It is a safety net, not a sandbox: a determined command can be written in ways it won't recognise. It doesn't cover local file damage like `rm -rf`. If the guard itself fails, the call goes ahead and Claude Code's own permissions still apply. Cursor and Codex hooks are not supported yet.
+It is a safety net, not a sandbox: a determined command can be written in ways it won't recognise, and the agents themselves say some tool paths skip hooks. It doesn't cover local file damage like `rm -rf`. If the guard itself fails, the call goes ahead and the agent's own permissions still apply.
 
 ## Where it looks
 

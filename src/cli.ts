@@ -11,10 +11,11 @@ import { scanFiles, type Finding } from './finder/scan.ts';
 import { check } from './checkers/index.ts';
 import type { CheckResult } from './checkers/types.ts';
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
-import { basename, dirname } from 'node:path';
+import { basename, dirname, join } from 'node:path';
 import { fixFor } from './fix/plan.ts';
 import { fileURLToPath } from 'node:url';
-import { runHook, withGuard, settingsPath, decide } from './guard/hook.ts';
+import { runHook, withGuard, withCursorGuard, hookFile, decide, AGENT_NAMES, type AgentId } from './guard/hook.ts';
+import { existsSync } from 'node:fs';
 import { settingsChanges, type FileChange } from './fix/settings.ts';
 import { detectAgents } from './agents/index.ts';
 import { reach, toMarkdown, type AgentReach } from './agents/report.ts';
@@ -27,8 +28,9 @@ Usage:
   agentkeyscope fix [folder]    Show how to narrow each key, and the agent settings that would
                                 keep agents away from them (add --check for exact steps)
   agentkeyscope guard install [folder]
-                                Add a Claude Code hook that asks you before destructive
-                                provider calls (delete a repo, drop a database, terraform destroy)
+                                Add a hook to Claude Code, Cursor and Codex (those installed) that
+                                stops destructive provider calls (delete a repo, drop a database,
+                                terraform destroy). Claude Code asks you; Cursor and Codex refuse.
   agentkeyscope guard test "<command>"
                                 Show whether the guard would stop a command
 
@@ -39,8 +41,9 @@ Options:
   --json       Print findings as JSON
   --md <file>  Also write the per-agent report as Markdown
   --apply      With fix: write the agent settings changes it shows
-  --user       With guard install: add the hook for all projects (~/.claude/settings.json)
-  --deny       With guard: refuse destructive calls instead of asking you
+  --user       With guard install: add the hook for all projects (in your home folder)
+  --agent <id> With guard install: only claude-code, cursor or codex
+  --deny       With guard: Claude Code refuses instead of asking you
   -h, --help   Show this help
 
 Secrets are never printed in full. Without --check, nothing leaves your machine.
@@ -102,6 +105,7 @@ async function main(argv: string[]) {
       apply: { type: 'boolean', default: false },
       user: { type: 'boolean', default: false },
       deny: { type: 'boolean', default: false },
+      agent: { type: 'string' },
       help: { type: 'boolean', short: 'h', default: false },
     },
   });
@@ -111,7 +115,7 @@ async function main(argv: string[]) {
     return;
   }
   if (command === 'guard') {
-    await guard(positionals.slice(1), values.deny, values.user);
+    await guard(positionals.slice(1), values.deny, values.user, values.agent);
     return;
   }
   if (command !== 'scan' && command !== 'fix') {
@@ -227,10 +231,25 @@ function printChange(c: FileChange, root: string, apply: boolean) {
   console.log('');
 }
 
-async function guard(args: string[], deny: boolean, user: boolean) {
+const AGENT_IDS = Object.keys(AGENT_NAMES) as AgentId[];
+
+function installedAgents(home: string): AgentId[] {
+  const out: AgentId[] = [];
+  if (existsSync(join(home, '.claude')) || existsSync(join(home, '.claude.json'))) out.push('claude-code');
+  if (existsSync(join(home, '.cursor')) || existsSync('/Applications/Cursor.app')) out.push('cursor');
+  if (existsSync(process.env.CODEX_HOME ?? join(home, '.codex'))) out.push('codex');
+  return out;
+}
+
+async function guard(args: string[], deny: boolean, user: boolean, agentArg?: string) {
   const [sub, arg] = args;
   const mode = deny ? 'deny' : 'ask';
-  if (!sub) return runHook(mode);
+  if (agentArg && !AGENT_IDS.includes(agentArg as AgentId)) {
+    console.error(`Unknown agent: ${agentArg}. Use one of: ${AGENT_IDS.join(', ')}`);
+    process.exitCode = 2;
+    return;
+  }
+  if (!sub) return runHook(mode, (agentArg as AgentId) ?? 'claude-code');
   if (sub === 'test') {
     const out: any = decide({ tool_name: arg?.startsWith('mcp__') ? arg : 'Bash', tool_input: { command: arg ?? '' } }, mode);
     console.log(out ? out.hookSpecificOutput.permissionDecisionReason : 'allowed: not a destructive provider call');
@@ -242,29 +261,41 @@ async function guard(args: string[], deny: boolean, user: boolean) {
     return;
   }
   const root = resolve(arg ?? '.');
-  const file = settingsPath(root, homedir(), user);
-  let current: any = {};
-  try {
-    current = JSON.parse(readFileSync(file, 'utf8'));
-  } catch (e: any) {
-    if (e?.code !== 'ENOENT') {
-      console.error(`Could not read ${file} as JSON, so it was left unchanged.`);
-      process.exitCode = 1;
-      return;
-    }
-  }
-  const self = fileURLToPath(import.meta.url);
-  const hookCommand = `"${process.execPath}" "${self}" guard${deny ? ' --deny' : ''}`;
-  const { settings, changed } = withGuard(current, hookCommand);
-  if (!changed) {
-    console.log(`The guard is already installed in ${pretty(file, root)}.`);
+  const home = homedir();
+  const agents = agentArg ? [agentArg as AgentId] : installedAgents(home);
+  if (!agents.length) {
+    console.log('No Claude Code, Cursor or Codex install found. Use --agent to pick one anyway.');
     return;
   }
-  mkdirSync(dirname(file), { recursive: true });
-  writeFileSync(file, JSON.stringify(settings, null, 2) + '\n');
-  console.log(`Installed the guard in ${pretty(file, root)}.`);
-  console.log(`Claude Code will ${deny ? 'refuse' : 'ask you before running'} destructive provider calls${user ? ' in every project' : ' in this project'}.`);
-  console.log('Restart Claude Code, or open /hooks, for it to take effect.');
+  const self = fileURLToPath(import.meta.url);
+  for (const agent of agents) {
+    let file = hookFile(agent, root, home, user);
+    if (agent === 'codex' && user && process.env.CODEX_HOME) file = join(process.env.CODEX_HOME, 'hooks.json');
+    let current: any = {};
+    try {
+      current = JSON.parse(readFileSync(file, 'utf8'));
+    } catch (e: any) {
+      if (e?.code !== 'ENOENT') {
+        console.error(`${AGENT_NAMES[agent]}: could not read ${pretty(file, root)} as JSON, so it was left unchanged.`);
+        process.exitCode = 1;
+        continue;
+      }
+    }
+    const flags = agent === 'claude-code' ? (deny ? ' --deny' : '') : ` --agent ${agent}`;
+    const command = `"${process.execPath}" "${self}" guard${flags}`;
+    const { settings, changed } = agent === 'cursor' ? withCursorGuard(current, command) : withGuard(current, command);
+    if (!changed) {
+      console.log(`${AGENT_NAMES[agent]}: already installed in ${pretty(file, root)}.`);
+      continue;
+    }
+    mkdirSync(dirname(file), { recursive: true });
+    writeFileSync(file, JSON.stringify(settings, null, 2) + '\n');
+    const verb = agent === 'claude-code' && !deny ? 'asks you before' : 'refuses';
+    console.log(`${AGENT_NAMES[agent]}: installed in ${pretty(file, root)}; it ${verb} destructive provider calls.`);
+    if (agent === 'claude-code') console.log('  Restart Claude Code, or open /hooks, for it to take effect.');
+    if (agent === 'cursor') console.log('  Restart Cursor. Check it under Settings > Hooks; errors show in the Hooks output channel.');
+    if (agent === 'codex') console.log(`  Open /hooks in Codex and trust the hook: Codex skips new hooks until you do.${user ? '' : ' Project hooks only run in trusted projects.'}`);
+  }
 }
 
 await main(process.argv.slice(2));
