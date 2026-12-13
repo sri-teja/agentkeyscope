@@ -11,7 +11,7 @@
 <link rel="icon" href="mark-shield.svg" type="image/svg+xml">
 <link rel="preload" href="fonts/newsreader-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="fonts/geist-latin.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="style.css?v=202612131312">
+<link rel="stylesheet" href="style.css?v=202612131315">
 </head>
 <body>
 <svg class="defs" aria-hidden="true" width="0" height="0">
@@ -29,7 +29,7 @@
 
 <main>
   <section class="hero">
-    <img class="hero-mark" src="mark-shield.svg" width="80" height="80" alt="AgentKeyscope logo: a shield guarding a key slot">
+    <div class="hero-text">
     <h1>See what your coding agent can reach.</h1>
     <p class="lede">Agents read the files around them. AgentKeyscope finds the keys they could pick up and asks each provider what those keys can actually do.</p>
     <div class="actions">
@@ -37,6 +37,30 @@
       <a class="btn btn-line" href="#run">Run it</a>
     </div>
     <p class="why">Why: in April 2026 a coding agent used a token it found in an unrelated file to delete a production database and its backups in 9 seconds. <a href="https://www.scworld.com/brief/ai-coding-agent-deletes-production-database-in-seconds">Report</a></p>
+    </div>
+    <figure class="hero-fig wash" aria-label="The AgentKeyscope shield at the centre of two rings: keys your agent can read on the inner ring, the providers they unlock on the outer ring.">
+      <svg viewBox="0 0 560 520" role="img" aria-hidden="true">
+        <circle cx="280" cy="260" r="235" class="s-line2 s-dash-soft" fill="none"/>
+        <circle cx="280" cy="260" r="165" class="s-ink3 s-dash" fill="none"/>
+        <image href="mark-shield.svg" x="180" y="160" width="200" height="200"/>
+        <g><rect x="97" y="128" width="132" height="30" rx="15" class="f-surface s-line2"/><use href="#i-key" x="111" y="135" width="16" height="16" class="c-bad"/><text x="133" y="148" class="t">.env</text></g>
+        <g><rect x="331" y="128" width="132" height="30" rx="15" class="f-surface s-line2"/><use href="#i-key" x="345" y="135" width="16" height="16" class="c-bad"/><text x="367" y="148" class="t">gh login</text></g>
+        <g><rect x="97" y="362" width="132" height="30" rx="15" class="f-surface s-line2"/><use href="#i-key" x="111" y="369" width="16" height="16" class="c-bad"/><text x="133" y="382" class="t">.mcp.json</text></g>
+        <g><rect x="331" y="362" width="132" height="30" rx="15" class="f-surface s-line2"/><use href="#i-key" x="345" y="369" width="16" height="16" class="c-bad"/><text x="367" y="382" class="t">aws creds</text></g>
+        <g><rect x="236" y="12" width="88" height="26" rx="13" class="f-ink"/><text x="280" y="30" text-anchor="middle" class="tb-inv">GitHub</text></g>
+        <g><rect x="451" y="174" width="104" height="26" rx="13" class="f-ink"/><text x="503" y="192" text-anchor="middle" class="tb-inv">Cloudflare</text></g>
+        <g><rect x="380" y="437" width="76" height="26" rx="13" class="f-ink"/><text x="418" y="455" text-anchor="middle" class="tb-inv">AWS</text></g>
+        <g><rect x="80" y="437" width="124" height="26" rx="13" class="f-ink"/><text x="142" y="455" text-anchor="middle" class="tb-inv">Google Cloud</text></g>
+        <g><rect x="7" y="174" width="100" height="26" rx="13" class="f-ink"/><text x="57" y="192" text-anchor="middle" class="tb-inv">Supabase</text></g>
+      </svg>
+    </figure>
+  </section>
+
+  <section class="stats" aria-label="In numbers">
+    <div><b>31</b><span>kinds of key found</span></div>
+    <div><b>5</b><span>providers checked, read-only</span></div>
+    <div><b>3</b><span>agents guarded</span></div>
+    <div><b>0</b><span>network calls without <code>--check</code></span></div>
   </section>
 
   <section class="shot" aria-label="Example output">
@@ -75,8 +99,9 @@ remote D1 database. Ask the user to run it themselves if it is really intended.<
   </section>
 
   <section class="how" aria-labelledby="how-title">
-    <h2 id="how-title">How it works</h2>
-    <figure class="fig fig-wide">
+    <p class="eyebrow">[ 01 ]&nbsp;&nbsp;How it works</p>
+    <h2 id="how-title">Four commands. Find, check, fix, guard.</h2>
+    <figure class="fig fig-wide wash">
       <svg viewBox="0 0 960 270" role="img" aria-label="Keys in files on your machine are read by Claude Code, Cursor and Codex. The guard sits between the agents and the providers. Check asks each provider, read-only, what a key can do.">
         <path d="M135 52C135 6 815 6 815 52" class="s-dash" fill="none" marker-end="url(#i-arrow)"/>
         <rect x="372" y="10" width="216" height="26" rx="13" class="f-surface s-line"/>
@@ -112,9 +137,9 @@ remote D1 database. Ask the user to run it themselves if it is really intended.<
       </svg>
     </figure>
 
-    <div class="cards">
-      <article class="card">
-        <figure class="fig">
+    <div class="rows">
+      <article class="row">
+        <figure class="fig row-fig wash">
           <svg viewBox="0 0 400 210" role="img" aria-label="Four files holding keys: .env, .mcp.json, the gh login and AWS credentials, all reachable by Claude Code, Cursor and Codex.">
             <rect x="16" y="16" width="368" height="148" rx="10" class="f-surface s-line"/>
             <use href="#i-key" x="30" y="30" width="16" height="16" class="c-bad"/><text x="54" y="43" class="t">.env</text>
@@ -132,7 +157,7 @@ remote D1 database. Ask the user to run it themselves if it is really intended.<
             <text x="200" y="192" text-anchor="middle" class="ts">Claude Code, Cursor and Codex can each reach all 4</text>
           </svg>
         </figure>
-        <div class="card-body">
+        <div class="row-text">
           <span class="num">01</span>
           <h3>Find</h3>
           <p>Scans the project, CLI logins, agent and MCP configs, and shell history, then shows which keys each agent can reach. Works offline.</p>
@@ -140,8 +165,8 @@ remote D1 database. Ask the user to run it themselves if it is really intended.<
         </div>
       </article>
 
-      <article class="card">
-        <figure class="fig">
+      <article class="row">
+        <figure class="fig row-fig wash">
           <svg viewBox="0 0 400 210" role="img" aria-label="A GitHub key is sent to GitHub with a read-only call. GitHub reports it can write to every repo and administer 41.">
             <rect x="16" y="86" width="112" height="36" rx="18" class="f-surface s-line2"/>
             <use href="#i-key" x="30" y="96" width="16" height="16" class="c-ink"/><text x="52" y="109" class="t">gho_…3kQz</text>
@@ -157,7 +182,7 @@ remote D1 database. Ask the user to run it themselves if it is really intended.<
             <text x="212" y="168" class="ts">· scopes: repo, workflow</text>
           </svg>
         </figure>
-        <div class="card-body">
+        <div class="row-text">
           <span class="num">02</span>
           <h3>Check</h3>
           <p>Asks GitHub, Cloudflare, AWS, Google Cloud and Supabase what each key can do. Read-only calls, sent only to the provider that issued the key. Opt-in.</p>
@@ -165,8 +190,8 @@ remote D1 database. Ask the user to run it themselves if it is really intended.<
         </div>
       </article>
 
-      <article class="card">
-        <figure class="fig">
+      <article class="row">
+        <figure class="fig row-fig wash">
           <svg viewBox="0 0 400 210" role="img" aria-label="Before: a classic token with access to all repos, admin rights and no expiry. After: a fine-grained token for one repo, contents write only, expiring in 30 days.">
             <rect x="16" y="22" width="164" height="166" rx="10" class="f-surface s-line"/>
             <text x="32" y="48" class="ts">Before</text>
@@ -183,7 +208,7 @@ remote D1 database. Ask the user to run it themselves if it is really intended.<
             <circle cx="241" cy="156" r="4" class="f-ok"/><text x="254" y="160" class="t">30 days</text>
           </svg>
         </figure>
-        <div class="card-body">
+        <div class="row-text">
           <span class="num">03</span>
           <h3>Fix</h3>
           <p>A prefilled link to a narrower token, an AWS deny policy, or a command for each key. <code>--apply</code> also tightens agent settings. Never changes anything at a provider for you.</p>
@@ -191,8 +216,8 @@ remote D1 database. Ask the user to run it themselves if it is really intended.<
         </div>
       </article>
 
-      <article class="card">
-        <figure class="fig">
+      <article class="row">
+        <figure class="fig row-fig wash">
           <svg viewBox="0 0 400 210" role="img" aria-label="An agent runs a DROP TABLE on a remote D1 database. The guard blocks it before it reaches the database.">
             <rect x="16" y="16" width="368" height="40" rx="8" class="f-term"/>
             <text x="28" y="41" class="tterm">$ wrangler d1 execute prod --remote "DROP TABLE users"</text>
@@ -206,7 +231,7 @@ remote D1 database. Ask the user to run it themselves if it is really intended.<
             <text x="200" y="183" text-anchor="middle" class="t faded">D1 · prod</text>
           </svg>
         </figure>
-        <div class="card-body">
+        <div class="row-text">
           <span class="num">04</span>
           <h3>Guard</h3>
           <p>A hook in Claude Code, Cursor and Codex that stops calls which delete or wipe things at a provider, before they run.</p>
@@ -217,8 +242,9 @@ remote D1 database. Ask the user to run it themselves if it is really intended.<
   </section>
 
   <section class="cover" aria-label="Coverage">
-    <h2>Coverage</h2>
-    <figure class="fig fig-wide">
+    <p class="eyebrow">[ 02 ]&nbsp;&nbsp;Coverage</p>
+    <h2>Three agents, five providers checked, more found.</h2>
+    <figure class="fig fig-wide wash">
       <svg viewBox="0 0 960 176" role="img" aria-label="Claude Code: hook in .claude/settings.json on PreToolUse, asks you. Cursor: hook in .cursor/hooks.json on beforeShellExecution and beforeMCPExecution, refuses. Codex: hook in .codex/hooks.json on PreToolUse, refuses.">
         <text x="20" y="18" class="tl">Agent</text><text x="230" y="18" class="tl">Hook file</text><text x="510" y="18" class="tl">Runs before</text><text x="790" y="18" class="tl">On a destructive call</text>
         <g>
@@ -275,6 +301,7 @@ remote D1 database. Ask the user to run it themselves if it is really intended.<
   </section>
 
   <section class="rules" aria-label="What leaves your machine">
+    <p class="eyebrow">[ 03 ]&nbsp;&nbsp;Privacy</p>
     <h2>What leaves your machine</h2>
     <ul>
       <li><code>scan</code><span>Nothing. Secrets are never printed in full.</span></li>
@@ -285,6 +312,7 @@ remote D1 database. Ask the user to run it themselves if it is really intended.<
   </section>
 
   <section class="isnt" aria-label="What it isn't">
+    <p class="eyebrow">[ 04 ]&nbsp;&nbsp;Limits</p>
     <h2>What it isn't</h2>
     <ul>
       <li>Not a sandbox. Guard is a safety net, and an agent can phrase a command in a way it won't recognise.</li>
@@ -294,6 +322,7 @@ remote D1 database. Ask the user to run it themselves if it is really intended.<
   </section>
 
   <section class="run" id="run">
+    <p class="eyebrow">[ 05 ]&nbsp;&nbsp;Run it</p>
     <h2>Run it</h2>
     <p>Needs Node.js 22.18 or later. Not on npm yet.</p>
 <pre class="code">git clone https://github.com/sri-teja/agentkeyscope
