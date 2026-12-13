@@ -8,6 +8,15 @@ Coding agents read whatever files they can open. If an API key with full access 
 
 ## Try it
 
+Not on npm yet. Until the first release, run it from source (Node.js 22.18+):
+
+```bash
+git clone https://github.com/sri-teja/agentkeyscope && cd agentkeyscope && npm install && npm run build
+node dist/cli.js scan ~/code/app --no-home
+```
+
+After the first release:
+
 ```bash
 npx agentkeyscope scan            # the current folder, plus well-known files in your home folder
 npx agentkeyscope scan ~/code/app --no-home
