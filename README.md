@@ -4,7 +4,7 @@
 
 Coding agents read whatever files they can open. If an API key with full access sits in a `.env` file, a config file or your shell history, your agent can use it, and one wrong guess can delete a production database. AgentKeyscope finds the credentials an agent could read, shows what each one can do, and helps you narrow them.
 
-> Status: early. Finding credentials and checking their permissions work today. Fixes and the agent guard are being built ([roadmap](#roadmap)).
+> Status: early. Find, check, fix and guard all work today; see the [roadmap](#roadmap) for what's next.
 
 ## Try it
 
@@ -121,7 +121,7 @@ Also found and flagged, without permission checks yet: Stripe, Razorpay, Anthrop
 2. **Check** what each one can do, using read-only provider calls (done)
 3. **Show** the blast radius per agent: what Claude Code, Cursor or Codex could delete or leak (done)
 4. **Fix** with narrowly scoped replacement tokens where the provider allows it (done)
-5. **Guard** with a Claude Code hook that stops destructive provider API calls (done)
+5. **Guard** with a hook in Claude Code, Cursor and Codex that stops destructive provider API calls (done)
 6. **MCP server and Claude Code plugin** so your agent can audit its own access
 
 ## Development
