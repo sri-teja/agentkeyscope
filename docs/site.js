@@ -19,18 +19,31 @@
     .catch(function () {});
 })();
 
-// Copy buttons: shown only when the clipboard is available.
+// Copy buttons: the Clipboard API where allowed, else the older copy command.
 (function () {
-  if (!navigator.clipboard) return;
+  function fallback(text) {
+    var t = document.createElement("textarea");
+    t.value = text; t.setAttribute("readonly", ""); t.style.position = "fixed"; t.style.opacity = "0";
+    document.body.appendChild(t); t.select();
+    var ok = false; try { ok = document.execCommand("copy"); } catch (e) {}
+    document.body.removeChild(t);
+    return ok ? Promise.resolve() : Promise.reject();
+  }
+  function copy(text) {
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      return navigator.clipboard.writeText(text).catch(function () { return fallback(text); });
+    }
+    return fallback(text);
+  }
   document.querySelectorAll("button.copy[data-copy]").forEach(function (btn) {
     btn.hidden = false;
     var label = btn.getAttribute("aria-label");
     btn.addEventListener("click", function () {
-      navigator.clipboard.writeText(btn.getAttribute("data-copy")).then(function () {
+      copy(btn.getAttribute("data-copy")).then(function () {
         btn.classList.add("done");
         btn.setAttribute("aria-label", "Copied");
         setTimeout(function () { btn.classList.remove("done"); btn.setAttribute("aria-label", label); }, 1400);
-      }).catch(function () {});
+      }, function () {});
     });
   });
 })();
