@@ -10,7 +10,10 @@ import { projectFiles, homeLocations } from './finder/locations.ts';
 import { scanFiles, type Finding } from './finder/scan.ts';
 import { check } from './checkers/index.ts';
 import type { CheckResult } from './checkers/types.ts';
-import { readFileSync, writeFileSync } from 'node:fs';
+import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { basename, dirname } from 'node:path';
+import { fixFor } from './fix/plan.ts';
+import { settingsChanges, type FileChange } from './fix/settings.ts';
 import { detectAgents } from './agents/index.ts';
 import { reach, toMarkdown, type AgentReach } from './agents/report.ts';
 
@@ -19,6 +22,8 @@ const HELP = `agentkeyscope: see what your coding agent can reach
 Usage:
   agentkeyscope scan [folder]   Find credentials an agent working in [folder] could read
                                 (default: current folder, plus well-known files in your home folder)
+  agentkeyscope fix [folder]    Show how to narrow each key, and the agent settings that would
+                                keep agents away from them (add --check for exact steps)
 
 Options:
   --check      Also ask each provider what the credential can do (read-only calls,
@@ -26,9 +31,11 @@ Options:
   --no-home    Only scan the project folder
   --json       Print findings as JSON
   --md <file>  Also write the per-agent report as Markdown
+  --apply      With fix: write the agent settings changes it shows
   -h, --help   Show this help
 
-Secrets are never printed in full. Without --check, nothing leaves your machine.`;
+Secrets are never printed in full. Without --check, nothing leaves your machine.
+fix never changes anything at a provider: it gives you links and commands to run yourself.`;
 
 function pretty(path: string, root: string): string {
   const home = homedir();
@@ -83,6 +90,7 @@ async function main(argv: string[]) {
       'no-home': { type: 'boolean', default: false },
       json: { type: 'boolean', default: false },
       md: { type: 'string' },
+      apply: { type: 'boolean', default: false },
       help: { type: 'boolean', short: 'h', default: false },
     },
   });
@@ -91,7 +99,7 @@ async function main(argv: string[]) {
     console.log(HELP);
     return;
   }
-  if (command !== 'scan') {
+  if (command !== 'scan' && command !== 'fix') {
     console.error(`Unknown command: ${command}\n\n${HELP}`);
     process.exitCode = 2;
     return;
@@ -117,6 +125,10 @@ async function main(argv: string[]) {
       }
     },
   });
+  if (command === 'fix') {
+    printFix(findings, results, root, agents.map((a) => a.id), values.apply, noHome);
+    return;
+  }
   const byAgent = reach(agents, findings, results);
   const where = (f: Finding) => f.places.map((p) => `${pretty(p.file, root)}:${p.line}`).join(', ');
 
@@ -147,6 +159,57 @@ function printAgents(rows: AgentReach[], checked: boolean) {
     for (const b of r.blocked) console.log(`  ${''.padEnd(13)}   blocked: ${b.finding.provider} ${b.finding.masked}`);
     console.log('');
   }
+}
+
+function printFix(findings: Finding[], results: Map<Finding, CheckResult | null>, root: string, agentIds: string[], apply: boolean, noHome: boolean) {
+  const home = homedir();
+  const keys = findings.filter((f) => f.detector !== 'aws-secret-access-key');
+  if (!keys.length) {
+    console.log('\nNo credentials found. Nothing to fix.');
+    return;
+  }
+  console.log(`\nHow to narrow ${keys.length} key${keys.length === 1 ? '' : 's'} an agent in ${pretty(root, root)} could reach.`);
+  if (!results.size) console.log('Run with --check for steps based on what each key can actually do.');
+  console.log('agentkeyscope changes nothing at your providers: open the links and run the commands yourself.\n');
+  const pad = ''.padEnd(4);
+  keys.forEach((f, i) => {
+    console.log(`${String(i + 1).padStart(2)}. ${f.provider}: ${f.label} ${f.masked}  (${f.places.map((p) => pretty(p.file, root)).join(', ')})`);
+    for (const step of fixFor(f, results.get(f) ?? null, basename(root), home)) {
+      console.log(`${pad}→ ${step.title}`);
+      if (step.link) console.log(`${pad}  ${step.link}`);
+      if (step.attach) console.log(step.attach.content.split('\n').map((l) => `${pad}  ${l}`).join('\n'));
+      if (step.command) console.log(`${pad}  $ ${step.command}`);
+      for (const n of step.notes ?? []) console.log(`${pad}  ${n}`);
+    }
+    console.log('');
+  });
+
+  const changes = settingsChanges(findings, {
+    root,
+    home,
+    agents: agentIds,
+    readFile: (p) => {
+      try {
+        return readFileSync(p, 'utf8');
+      } catch {
+        return null;
+      }
+    },
+  });
+  if (!changes.length) return;
+  console.log(apply ? 'Agent settings changed:\n' : 'Agent settings to change (run again with --apply to write them):\n');
+  for (const c of changes) printChange(c, root, apply);
+  if (noHome) console.log('Home-folder files were not scanned (--no-home), so they have no rules here.\n');
+}
+
+function printChange(c: FileChange, root: string, apply: boolean) {
+  console.log(`  ${pretty(c.file, root)}${c.before === null ? ' (new file)' : ''}`);
+  for (const s of c.summary) console.log(`    ${s}`);
+  if (apply) {
+    mkdirSync(dirname(c.file), { recursive: true });
+    writeFileSync(c.file, c.after);
+  }
+  console.log('');
 }
 
 await main(process.argv.slice(2));

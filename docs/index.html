@@ -66,8 +66,8 @@
     </div>
     <div class="step">
       <span class="num">03</span>
-      <h2>Fix <span class="chip">Next</span></h2>
-      <p>Swaps broad keys for narrow ones and stops destructive calls before they run.</p>
+      <h2>Fix</h2>
+      <p>Gives you a prefilled narrower token, a deny policy or a command for each key, and tightens agent settings. Never changes anything at a provider for you.</p>
     </div>
   </section>
 
@@ -77,6 +77,7 @@
       <li>Secrets are never printed in full.</li>
       <li>Without <code>--check</code>, nothing leaves your machine.</li>
       <li>With <code>--check</code>, each key goes only to its own provider, read-only.</li>
+      <li><code>fix</code> only writes local agent settings, and only with <code>--apply</code>.</li>
       <li>No runtime dependencies. MIT licensed.</li>
     </ul>
   </section>

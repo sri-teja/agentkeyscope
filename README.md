@@ -54,6 +54,22 @@ After the list of keys, the report shows which ones each installed agent (Claude
 
 It reads each agent's own settings: Claude Code deny rules and sandbox, `.cursorignore`, Codex sandbox mode, and every MCP server config. A key counts as reachable unless the settings really block it, since shell commands usually get around file-level rules. Add `--md report.md` to save the report as Markdown.
 
+## Fix
+
+```bash
+agentkeyscope fix --check          # steps for each key, based on what it can do
+agentkeyscope fix --check --apply  # also write the agent settings it suggests
+```
+
+`fix` never changes anything at a provider. For each key it gives you one of these:
+
+- **GitHub:** a link that opens a prefilled fine-grained token (this repo, 30 days), or a `gh auth refresh --remove-scopes` command for your gh login.
+- **Cloudflare:** a link that opens a prefilled read-only token for agents. The deploy token belongs in CI.
+- **AWS:** an explicit-deny IAM policy for exactly the destructive actions the check found, plus the command to attach it.
+- **Google Cloud, Supabase, Wrangler:** the command or dashboard step to narrow or log out.
+
+With `--apply` it also writes local agent settings. For Claude Code, that's Read deny rules for each file holding a key in `.claude/settings.json`, plus turning the sandbox on so shell commands follow the same rules. For Cursor, it's `.cursorignore` lines. Existing settings are merged, never replaced.
+
 ## Where it looks
 
 - **Your project folder:** every text file, skipping dependencies, build output and binaries.
@@ -86,7 +102,7 @@ Also found and flagged, without permission checks yet: Stripe, Razorpay, Anthrop
 1. **Find** credentials an agent can read (done)
 2. **Check** what each one can do, using read-only provider calls (done)
 3. **Show** the blast radius per agent: what Claude Code, Cursor or Codex could delete or leak (done)
-4. **Fix** with narrowly scoped replacement tokens where the provider allows it
+4. **Fix** with narrowly scoped replacement tokens where the provider allows it (done)
 5. **Guard** with a Claude Code hook that stops destructive provider API calls
 6. **MCP server and Claude Code plugin** so your agent can audit its own access
 
