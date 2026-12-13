@@ -439,3 +439,13 @@ main > section > h2::before {
   box-shadow: 1px 1px 0 var(--ink);
 }
 @media (max-width: 720px) { main > section > h2 { font-size: 22px; } }
+
+/* Lime bar below each section heading */
+main > section > h2 { padding-top: 0; padding-bottom: 14px; margin-bottom: 18px; }
+main > section > h2::before { top: auto; bottom: 0; }
+
+/* Hero commands: light boxes with the button's black edge */
+.cmd-cell code {
+  background: var(--surface); color: var(--ink);
+  border: 1.5px solid var(--ink); box-shadow: 2px 2px 0 var(--ink);
+}
