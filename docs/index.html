@@ -7,11 +7,11 @@
 <meta name="referrer" content="no-referrer">
 <meta name="theme-color" content="#f6f5ef">
 <title>AgentKeyscope: see what your coding agent can reach</title>
-<meta name="description" content="Find the API keys your coding agent could pick up, and ask each provider what those keys can actually do. Local, open source, read-only.">
+<meta name="description" content="Find the keys your coding agent can read, and what each one can do. Local, open source.">
 <link rel="icon" href="mark-shield.svg" type="image/svg+xml">
 <link rel="preload" href="fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="style.css?v=202612131331">
-<script src="stars.js?v=202612131331" defer></script>
+<link rel="stylesheet" href="style.css?v=202612131333">
+<script src="stars.js?v=202612131333" defer></script>
 </head>
 <body>
 <svg class="defs" aria-hidden="true" width="0" height="0">
@@ -34,31 +34,31 @@
   <section class="hero">
     <div class="hero-text">
       <h1>See what your coding agent can reach.</h1>
-    <p class="lede">Agents read the files around them. AgentKeyscope finds the keys they could pick up and asks each provider what those keys can actually do.</p>
+    <p class="lede">Find the keys your agent can read, and what each one can do.</p>
     <div class="actions">
       <a class="btn btn-dark" href="https://github.com/sri-teja/agentkeyscope">View on GitHub</a>
       <a class="btn btn-line" href="#run">Run it</a>
     </div>
-    <p class="why">Why: in April 2026 a coding agent used a token it found in an unrelated file to delete a production database and its backups in 9 seconds. <a href="https://www.scworld.com/brief/ai-coding-agent-deletes-production-database-in-seconds">Report</a></p>
+    <p class="why">April 2026: an agent found a token in an unrelated file and deleted a production database, backups included, in 9 seconds. <a href="https://www.scworld.com/brief/ai-coding-agent-deletes-production-database-in-seconds">Report</a></p>
     </div>
     <div class="cmds hero-cmds" aria-label="Commands">
     <div class="cmd-cell">
-      <span class="cmd-label">01&nbsp;&nbsp;Find the keys your agents can read</span>
+      <span class="cmd-label">01&nbsp;&nbsp;Find keys</span>
       <code>npx github:sri-teja/agentkeyscope scan</code>
     </div>
     <div class="cmd-cell">
-      <span class="cmd-label">02&nbsp;&nbsp;Ask each provider what they can do</span>
+      <span class="cmd-label">02&nbsp;&nbsp;Check what they can do</span>
       <code>npx github:sri-teja/agentkeyscope scan --check</code>
     </div>
     <div class="cmd-cell">
-      <span class="cmd-label">03&nbsp;&nbsp;Get exact steps to narrow them</span>
+      <span class="cmd-label">03&nbsp;&nbsp;Narrow them</span>
       <code>npx github:sri-teja/agentkeyscope fix --check</code>
     </div>
     <div class="cmd-cell">
       <span class="cmd-label">04&nbsp;&nbsp;Block destructive calls</span>
       <code>npx github:sri-teja/agentkeyscope guard install</code>
     </div>
-    <p class="cmd-note">No install needed: <code>npx</code> builds it from GitHub. Needs Node.js 22.18 or later.</p>
+    <p class="cmd-note">No install. Node.js 22.18+.</p>
     </div>
   </section>
 
@@ -99,7 +99,7 @@ remote D1 database. Ask the user to run it themselves if it is really intended.<
 
   <section class="how" aria-labelledby="how-title">
     <p class="eyebrow">[ 01 ]&nbsp;&nbsp;How it works</p>
-    <h2 id="how-title">Four commands. Find, check, fix, guard.</h2>
+    <h2 id="how-title">Find, check, fix, guard.</h2>
 
     <div class="rows">
       <article class="row">
@@ -124,7 +124,7 @@ remote D1 database. Ask the user to run it themselves if it is really intended.<
         <div class="row-text">
           <span class="num">01</span>
           <h3>Find</h3>
-          <p>Scans the project, CLI logins, agent and MCP configs, and shell history, then shows which keys each agent can reach. Works offline.</p>
+          <p>Scans your project, CLI logins, agent configs and shell history. Shows which keys each agent can reach. Offline.</p>
           <code class="cmd">agentkeyscope scan</code>
         </div>
       </article>
@@ -149,7 +149,7 @@ remote D1 database. Ask the user to run it themselves if it is really intended.<
         <div class="row-text">
           <span class="num">02</span>
           <h3>Check</h3>
-          <p>Asks GitHub, Cloudflare, AWS, Google Cloud and Supabase what each key can do. Read-only calls, sent only to the provider that issued the key. Opt-in.</p>
+          <p>Asks GitHub, Cloudflare, AWS, Google Cloud and Supabase what each key can do. Read-only, opt-in.</p>
           <code class="cmd">agentkeyscope scan --check</code>
         </div>
       </article>
@@ -175,7 +175,7 @@ remote D1 database. Ask the user to run it themselves if it is really intended.<
         <div class="row-text">
           <span class="num">03</span>
           <h3>Fix</h3>
-          <p>A prefilled link to a narrower token, an AWS deny policy, or a command for each key. <code>--apply</code> also tightens agent settings. Never changes anything at a provider for you.</p>
+          <p>A link to a narrower token, a deny policy or a command, per key. <code>--apply</code> tightens agent settings.</p>
           <code class="cmd">agentkeyscope fix --check</code>
         </div>
       </article>
@@ -198,7 +198,7 @@ remote D1 database. Ask the user to run it themselves if it is really intended.<
         <div class="row-text">
           <span class="num">04</span>
           <h3>Guard</h3>
-          <p>A hook in Claude Code, Cursor and Codex that stops calls which delete or wipe things at a provider, before they run.</p>
+          <p>A hook in Claude Code, Cursor and Codex that stops destructive provider calls before they run.</p>
           <code class="cmd">agentkeyscope guard install</code>
         </div>
       </article>
@@ -225,7 +225,7 @@ remote D1 database. Ask the user to run it themselves if it is really intended.<
           <tr><td>AWS</td><td>✓</td><td>✓</td><td>Deny policy</td></tr>
           <tr><td>Google Cloud, Firebase</td><td>✓</td><td>✓</td><td>Steps</td></tr>
           <tr><td>Supabase</td><td>✓</td><td>✓</td><td>Steps</td></tr>
-          <tr class="no"><td>Stripe, OpenAI, Anthropic, Vercel, Neon, 10 more</td><td>✓</td><td>Not yet</td><td>Steps</td></tr>
+          <tr class="no"><td>Stripe, OpenAI, Anthropic, Vercel, Neon, +10</td><td>✓</td><td>Not yet</td><td>Steps</td></tr>
         </tbody>
       </table>
     </div>
@@ -235,10 +235,10 @@ remote D1 database. Ask the user to run it themselves if it is really intended.<
     <p class="eyebrow">[ 03 ]&nbsp;&nbsp;Privacy</p>
     <h2>What leaves your machine</h2>
     <ul>
-      <li><code>scan</code><span>Nothing. Secrets are never printed in full.</span></li>
-      <li><code>scan --check</code><span>Each key, sent only to the provider that issued it, for read-only calls. Any other host is refused.</span></li>
-      <li><code>fix</code><span>Nothing. It gives you links and commands; you run them. <code>--apply</code> writes local agent settings only.</span></li>
-      <li><code>guard</code><span>Nothing. The hook runs locally on each command.</span></li>
+      <li><code>scan</code><span>Nothing.</span></li>
+      <li><code>scan --check</code><span>Each key, only to its own provider, read-only.</span></li>
+      <li><code>fix</code><span>Nothing. <code>--apply</code> edits local agent settings only.</span></li>
+      <li><code>guard</code><span>Nothing.</span></li>
     </ul>
   </section>
 
@@ -246,16 +246,16 @@ remote D1 database. Ask the user to run it themselves if it is really intended.<
     <p class="eyebrow">[ 04 ]&nbsp;&nbsp;Limits</p>
     <h2>What it isn't</h2>
     <ul>
-      <li>Not a sandbox. Guard is a safety net, and an agent can phrase a command in a way it won't recognise.</li>
-      <li>Not a guard against local damage like <code>rm -rf</code>. <a href="https://github.com/Dicklesworthstone/destructive_command_guard">dcg</a> covers that, and works alongside this.</li>
-      <li>Not a git-history scanner. <a href="https://github.com/trufflesecurity/trufflehog">TruffleHog</a> finds keys that leaked into commits.</li>
+      <li>Not a sandbox. Guard is a safety net, not a wall.</li>
+      <li>Not for local damage like <code>rm -rf</code>: use <a href="https://github.com/Dicklesworthstone/destructive_command_guard">dcg</a>.</li>
+      <li>Not a git-history scanner: use <a href="https://github.com/trufflesecurity/trufflehog">TruffleHog</a>.</li>
     </ul>
   </section>
 
   <section class="run" id="run">
     <p class="eyebrow">[ 05 ]&nbsp;&nbsp;Run it</p>
     <h2>Run it</h2>
-    <p>Needs Node.js 22.18 or later. Not on npm yet; <code>npx</code> builds it straight from GitHub.</p>
+    <p>Node.js 22.18+.</p>
 <pre class="code">cd your-project
 npx github:sri-teja/agentkeyscope scan --check
 npx github:sri-teja/agentkeyscope fix --check
