@@ -409,3 +409,15 @@ h2 { font-size: 24px; letter-spacing: -0.02em; }
   .row:nth-child(even) .row-fig { order: 0; justify-self: stretch; }
   .row-fig { max-width: 560px; }
 }
+
+/* Smaller example terminals */
+.shot { padding: 28px; }
+.term { max-width: 720px; }
+.term-bar { padding: 9px 14px; }
+.term-bar span { width: 8px; height: 8px; }
+.term-bar code { font-size: 11px; }
+.term pre { font-size: 11.5px; line-height: 1.45; padding: 12px 16px 14px; }
+@media (max-width: 720px) {
+  .shot { padding: 10px; }
+  .term pre { font-size: 10.5px; padding: 12px; }
+}
