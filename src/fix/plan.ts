@@ -73,6 +73,17 @@ const MCP_CONFIG = /(^|\/)(\.mcp\.json|\.claude\.json|mcp\.json|config\.toml|cla
 /** Fix steps for one finding. `check` is null when --check was not used. */
 export function fixFor(f: Finding, check: CheckResult | null, project: string, home: string): FixStep[] {
   const steps = baseFix(f, check, project, home);
+  const vars = f.places.flatMap((p) => (p.variable ? [p.variable] : []));
+  if (check?.status !== 'invalid' && vars.length) {
+    steps.push({
+      title: 'Keep it out of the shell you start agents from',
+      command: `env ${vars.map((v) => `-u ${v}`).join(' ')} claude`,
+      notes: [
+        `It is exported as ${vars.map((v) => `$${v}`).join(', ')}, so every agent started from this shell inherits it. File rules and .cursorignore cannot hide it.`,
+        'Start the agent without it as above (replace claude with your agent), or load it only for the command that needs it, e.g. op run -- <command>, instead of exporting it.',
+      ],
+    });
+  }
   if (check?.status !== 'invalid' && f.places.some((p) => MCP_CONFIG.test(p.file))) {
     steps.push({
       title: 'It is also handed to an MCP server: give that server its own narrow key',

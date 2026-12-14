@@ -7,8 +7,8 @@ import { parseArgs } from 'node:util';
 import { resolve, relative } from 'node:path';
 import { homedir } from 'node:os';
 import { projectFiles, homeLocations } from './finder/locations.ts';
-import { scanFiles, type Finding } from './finder/scan.ts';
-import { check } from './checkers/index.ts';
+import { ENV_SOURCE, envText, scanFiles, type Finding, type Place } from './finder/scan.ts';
+import { check, defaultContext } from './checkers/index.ts';
 import type { CheckResult } from './checkers/types.ts';
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { basename, dirname, join } from 'node:path';
@@ -24,7 +24,8 @@ const HELP = `agentkeyscope: see what your coding agent can reach
 
 Usage:
   agentkeyscope scan [folder]   Find credentials an agent working in [folder] could read
-                                (default: current folder, plus well-known files in your home folder)
+                                (default: current folder, well-known files in your home folder, and
+                                the environment variables an agent started from this shell inherits)
   agentkeyscope fix [folder]    Show how to narrow each key, and the agent settings that would
                                 keep agents away from them (add --check for exact steps)
   agentkeyscope guard install [folder]
@@ -37,7 +38,8 @@ Usage:
 Options:
   --check      Also ask each provider what the credential can do (read-only calls,
                sent only to the provider that issued it)
-  --no-home    Only scan the project folder
+  --no-home    Skip the home folder
+  --no-env     Skip environment variables
   --json       Print findings as JSON
   --md <file>  Also write the per-agent report as Markdown
   --apply      With fix: write the agent settings changes it shows
@@ -48,6 +50,11 @@ Options:
 
 Secrets are never printed in full. Without --check, nothing leaves your machine.
 fix never changes anything at a provider: it gives you links and commands to run yourself.`;
+
+/** Where a credential is: a file and line, or an environment variable. */
+function at(p: Place, root: string): string {
+  return p.variable ? `$${p.variable} (environment)` : `${pretty(p.file, root)}:${p.line}`;
+}
 
 function pretty(path: string, root: string): string {
   const home = homedir();
@@ -63,8 +70,9 @@ const STATUS: Record<CheckResult['status'], string> = {
   error: 'check failed',
 };
 
-function printReport(findings: Finding[], results: Map<Finding, CheckResult | null>, root: string, scannedFiles: number, checked: boolean) {
-  console.log(`\nagentkeyscope scanned ${scannedFiles} files an agent in ${pretty(root, root)} could read.\n`);
+function printReport(findings: Finding[], results: Map<Finding, CheckResult | null>, root: string, scannedFiles: number, envVars: number | null, checked: boolean) {
+  const env = envVars === null ? '' : ` and ${envVars} environment variables`;
+  console.log(`\nagentkeyscope scanned ${scannedFiles} files${env} an agent in ${pretty(root, root)} could read.\n`);
   if (findings.length === 0) {
     console.log('No credentials found.');
     return;
@@ -73,7 +81,7 @@ function printReport(findings: Finding[], results: Map<Finding, CheckResult | nu
   console.log(`Found ${findings.length} credential${findings.length === 1 ? '' : 's'}${checked ? `; ${dangerous} can delete or change things` : ''}.\n`);
   const pad = ''.padEnd(13);
   for (const f of findings) {
-    const where = f.places.map((p) => `${pretty(p.file, root)}:${p.line}`).join(', ');
+    const where = f.places.map((p) => at(p, root)).join(', ');
     console.log(`  ${f.provider.padEnd(13)} ${f.label}`);
     console.log(`  ${pad} ${f.masked}  [${f.fingerprint}]  in ${where}`);
     const r = results.get(f);
@@ -100,6 +108,7 @@ async function main(argv: string[]) {
     options: {
       check: { type: 'boolean', default: false },
       'no-home': { type: 'boolean', default: false },
+      'no-env': { type: 'boolean', default: false },
       json: { type: 'boolean', default: false },
       md: { type: 'string' },
       apply: { type: 'boolean', default: false },
@@ -126,10 +135,18 @@ async function main(argv: string[]) {
   const root = resolve(folder ?? '.');
   const files = projectFiles(root);
   if (!values['no-home']) files.push(...homeLocations().map((l) => l.path));
-  const findings = scanFiles(files);
+  // This process's environment is what an agent started from the same shell inherits.
+  const env = values['no-env'] ? undefined : process.env;
+  const findings = scanFiles(files, undefined, env);
 
   const results = new Map<Finding, CheckResult | null>();
-  if (values.check) for (const f of findings) results.set(f, await check(f));
+  if (values.check) {
+    // Checkers read a key's neighbours (the AWS secret beside its key ID) from its place, so give them the environment too.
+    const base = defaultContext();
+    const envSource = env ? envText(env).text : '';
+    const ctx = { ...base, readFile: (p: string) => (p === ENV_SOURCE ? envSource : base.readFile(p)) };
+    for (const f of findings) results.set(f, await check(f, ctx));
+  }
 
   // Agent settings come from the project, plus the home folder unless --no-home.
   const noHome = values['no-home'];
@@ -149,14 +166,15 @@ async function main(argv: string[]) {
     return;
   }
   const byAgent = reach(agents, findings, results);
-  const where = (f: Finding) => f.places.map((p) => `${pretty(p.file, root)}:${p.line}`).join(', ');
+  const where = (f: Finding) => f.places.map((p) => at(p, root)).join(', ');
+  const envVars = env ? envText(env).names.length : null;
 
   if (values.json) {
     const out = findings.map((f) => ({ ...f, check: results.get(f) ?? null }));
     const agentsOut = byAgent.map((a) => ({ ...a, keys: a.keys.map((k) => ({ fingerprint: k.finding.fingerprint, how: k.how })), blocked: a.blocked.map((b) => ({ fingerprint: b.finding.fingerprint, how: b.how })) }));
-    console.log(JSON.stringify({ root, scannedFiles: files.length, findings: out, agents: agentsOut }, null, 2));
+    console.log(JSON.stringify({ root, scannedFiles: files.length, envVars, findings: out, agents: agentsOut }, null, 2));
   } else {
-    printReport(findings, results, root, files.length, values.check);
+    printReport(findings, results, root, files.length, envVars, values.check);
     if (findings.length) printAgents(byAgent, values.check);
   }
   if (values.md) {
@@ -192,7 +210,7 @@ function printFix(findings: Finding[], results: Map<Finding, CheckResult | null>
   console.log('agentkeyscope changes nothing at your providers: open the links and run the commands yourself.\n');
   const pad = ''.padEnd(4);
   keys.forEach((f, i) => {
-    console.log(`${String(i + 1).padStart(2)}. ${f.provider}: ${f.label} ${f.masked}  (${f.places.map((p) => pretty(p.file, root)).join(', ')})`);
+    console.log(`${String(i + 1).padStart(2)}. ${f.provider}: ${f.label} ${f.masked}  (${f.places.map((p) => (p.variable ? `$${p.variable}` : pretty(p.file, root))).join(', ')})`);
     for (const step of fixFor(f, results.get(f) ?? null, basename(root), home)) {
       console.log(`${pad}→ ${step.title}`);
       if (step.link) console.log(`${pad}  ${step.link}`);

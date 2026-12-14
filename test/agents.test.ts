@@ -90,3 +90,18 @@ test('report sums destructive permissions of working keys only', () => {
   assert.match(md, /## Claude Code/);
   assert.ok(!md.includes(rep('A', 36)));
 });
+
+const envFinding = (): Finding => ({ ...finding('(environment)'), places: [{ file: '(environment)', line: 0, variable: 'GITHUB_TOKEN' }] });
+
+test('environment: Claude Code with deny rules and sandbox on still inherits it', () => {
+  const e = env({ '/w/app/.claude/settings.json': JSON.stringify({ permissions: { deny: ['Read(**)'] }, sandbox: { enabled: true } }) }, ['/h/.claude']);
+  const acc = agent(e, 'claude-code').access(envFinding());
+  assert.ok(acc.reachable);
+  assert.match(acc.how, /inherits/);
+});
+
+test('environment: Cursor and Codex inherit it', () => {
+  const e = env({}, ['/h/.cursor', '/h/.codex']);
+  assert.match(agent(e, 'cursor').access(envFinding()).how, /inherits/);
+  assert.match(agent(e, 'codex').access(envFinding()).how, /shell_environment_policy/);
+});

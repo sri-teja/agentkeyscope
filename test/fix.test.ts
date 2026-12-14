@@ -79,3 +79,10 @@ test('a key in an MCP config gets its own step', () => {
   const steps = fixFor(f('github-pat-classic', '/w/app/.mcp.json'), null, 'app', '/h');
   assert.match(steps.at(-1)!.title, /MCP server/);
 });
+
+test('environment: fix says how to start the agent without the variable', () => {
+  const key: Finding = { ...f('github-pat-classic'), places: [{ file: '(environment)', line: 0, variable: 'GITHUB_TOKEN' }] };
+  const step = fixFor(key, null, 'app', '/h').find((s) => s.title.includes('shell'))!;
+  assert.equal(step.command, 'env -u GITHUB_TOKEN claude');
+  assert.equal(fixFor(key, ok({ status: 'invalid' }), 'app', '/h').some((s) => s.title.includes('shell')), false);
+});

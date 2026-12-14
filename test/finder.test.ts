@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { mkdtempSync, mkdirSync, writeFileSync, readFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { scanText, scanFiles, mask } from '../src/finder/scan.ts';
+import { scanText, scanFiles, mask, envText, ENV_SOURCE } from '../src/finder/scan.ts';
 import { projectFiles } from '../src/finder/locations.ts';
 
 // Fake credentials are assembled at runtime so no real-looking secret is
@@ -90,4 +90,34 @@ test('no committed file contains a real-looking secret', () => {
   const files = projectFiles(root).filter((f) => !f.includes('/test/'));
   for (const f of files) readFileSync(f, 'utf8');
   assert.equal(scanFiles(files).length, 0);
+});
+
+test('environment: finds a key and names its variable', () => {
+  const env = { HOME: '/h', GITHUB_TOKEN: 'ghp' + '_' + rep('E', 36), EMPTY: '' };
+  const [f] = scanFiles([], undefined, env);
+  assert.equal(f!.detector, 'github-pat-classic');
+  assert.deepEqual(f!.places, [{ file: ENV_SOURCE, line: 0, variable: 'GITHUB_TOKEN' }]);
+  assert.ok(!JSON.stringify(f).includes(rep('E', 36)));
+});
+
+test('environment: name-keyed detectors work and multi-line values keep variables aligned', () => {
+  const env = { A_PEM: 'line1\nline2\nline3', AWS_SECRET_ACCESS_KEY: rep('x', 40), Z: 'gho' + '_' + rep('Z', 36) };
+  const hits = scanFiles([], undefined, env);
+  const by = (id: string) => hits.find((h) => h.detector === id)!.places[0]!.variable;
+  assert.equal(by('aws-secret-access-key'), 'AWS_SECRET_ACCESS_KEY');
+  assert.equal(by('github-oauth'), 'Z');
+  assert.equal(envText(env).text.split('\n').length, 3);
+});
+
+test('environment: the same key in a file and the environment is one finding', () => {
+  const dir = mkdtempSync(join(tmpdir(), 'aks-'));
+  const secret = 'gho' + '_' + rep('M', 36);
+  writeFileSync(join(dir, '.env'), `GH=${secret}\n`);
+  const found = scanFiles([join(dir, '.env')], undefined, { GH_TOKEN: secret });
+  assert.equal(found.length, 1);
+  assert.deepEqual(found[0]!.places.map((p) => p.variable ?? 'file'), ['file', 'GH_TOKEN']);
+});
+
+test('environment: not scanned unless given', () => {
+  assert.equal(scanFiles([]).length, 0);
 });

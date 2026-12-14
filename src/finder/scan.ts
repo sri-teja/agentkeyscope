@@ -8,8 +8,27 @@ import { detectors as defaultDetectors, type Detector } from './detectors.ts';
 import { MAX_FILE_BYTES } from './locations.ts';
 
 export interface Place {
+  /** A file path, or ENV_SOURCE for the live environment. */
   file: string;
   line: number;
+  /** Set when the credential is in an environment variable. */
+  variable?: string;
+}
+
+/** Stands in for a file path when a credential is in the environment. */
+export const ENV_SOURCE = '(environment)';
+
+/**
+ * The environment as `NAME=value` lines, one variable per line, so the same
+ * detectors work on it (including those keyed on a variable name, like
+ * AWS_SECRET_ACCESS_KEY=). Line n holds names[n - 1].
+ */
+export function envText(env: Record<string, string | undefined>): { text: string; names: string[] } {
+  const names = Object.keys(env)
+    .filter((k) => env[k])
+    .sort();
+  const text = names.map((k) => `${k}=${env[k]!.replace(/\r?\n/g, ' ')}`).join('\n');
+  return { text, names };
 }
 
 /**
@@ -77,22 +96,32 @@ export function scanText(
   return out;
 }
 
-/** Scan files and merge duplicates of the same credential across places. */
-export function scanFiles(files: string[], list: Detector[] = defaultDetectors): Finding[] {
+/**
+ * Scan files, and the environment when given, and merge duplicates of the
+ * same credential across places.
+ */
+export function scanFiles(files: string[], list: Detector[] = defaultDetectors, env?: Record<string, string | undefined>): Finding[] {
   const byKey = new Map<string, Finding>();
-  for (const file of files) {
+  const sources: Array<() => ReturnType<typeof scanText>> = files.map((file) => () => {
     let text: string;
     try {
-      if (statSync(file).size > MAX_FILE_BYTES) continue;
+      if (statSync(file).size > MAX_FILE_BYTES) return [];
       text = readFileSync(file, 'utf8');
     } catch {
-      continue;
+      return [];
     }
-    for (const hit of scanText(text, file, list)) {
+    return scanText(text, file, list);
+  });
+  if (env) {
+    const { text, names } = envText(env);
+    sources.push(() => scanText(text, ENV_SOURCE, list).map((h) => ({ ...h, place: { file: ENV_SOURCE, line: 0, variable: names[h.place.line - 1] } })));
+  }
+  for (const source of sources) {
+    for (const hit of source()) {
       const key = `${hit.detector}:${hit.fingerprint}`;
       const existing = byKey.get(key);
       if (existing) {
-        if (!existing.places.some((p) => p.file === hit.place.file && p.line === hit.place.line)) {
+        if (!existing.places.some((p) => p.file === hit.place.file && p.line === hit.place.line && p.variable === hit.place.variable)) {
           existing.places.push(hit.place);
         }
       } else {

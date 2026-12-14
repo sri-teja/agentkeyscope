@@ -39,6 +39,10 @@ function readJson(env: AgentEnv, path: string): any {
   }
 }
 
+/** Inherited variables reach the agent's shell whatever its file rules say. */
+const INHERITS = 'in the environment it inherits when started from this shell';
+const inEnv = (f: Finding) => f.places.some((p) => p.variable);
+
 /** Name of the MCP server whose config holds this secret, if any. */
 function mcpServerFor(secret: string | undefined, servers: Record<string, unknown>): string | null {
   if (!secret) return null;
@@ -97,8 +101,9 @@ function claudeCode(env: AgentEnv, home: string): AgentModel {
     access(f) {
       const server = mcpServerFor(f[SECRET], servers);
       if (server) return { reachable: true, how: `used directly by MCP server "${server}"` };
-      const open = f.places.find((p) => !readDeny.some((d) => matches(d, p.file)));
+      const open = f.places.find((p) => !p.variable && !readDeny.some((d) => matches(d, p.file)));
       if (open) return { reachable: true, how: 'can read the file' };
+      if (inEnv(f)) return { reachable: true, how: INHERITS };
       if (!sandbox) return { reachable: true, how: 'Read is denied, but shell commands can still read it (sandbox off)' };
       return { reachable: false, how: 'blocked by Read deny rules with the sandbox on' };
     },
@@ -125,6 +130,7 @@ function cursor(env: AgentEnv, home: string): AgentModel {
       if (server) return { reachable: true, how: `used directly by MCP server "${server}"` };
       const inProject = f.places.find((p) => p.file.startsWith(root + '/') && !ignore.some((g) => matches(g, p.file)));
       if (inProject) return { reachable: true, how: 'can read the file' };
+      if (inEnv(f)) return { reachable: true, how: INHERITS };
       return { reachable: true, how: f.places.some((p) => p.file.startsWith(root + '/')) ? 'in .cursorignore, but agent terminal commands can still read it' : 'agent terminal commands can read it' };
     },
   };
@@ -143,6 +149,7 @@ function codex(env: AgentEnv, home: string): AgentModel {
     access(f) {
       const server = mcpServerFor(f[SECRET], servers);
       if (server) return { reachable: true, how: `used directly by MCP server "${server}"` };
+      if (inEnv(f) && f.places.every((p) => p.variable)) return { reachable: true, how: `${INHERITS}, unless its shell_environment_policy filters it out` };
       return {
         reachable: true,
         how: noNet ? 'can read the file (its shell has no network unless you allow it)' : 'can read the file',

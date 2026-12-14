@@ -25,7 +25,7 @@
 <meta name="twitter:image:alt" content="AgentKeyscope: see what your coding agent can reach.">
 <link rel="icon" href="mark-shield.svg" type="image/svg+xml">
 <link rel="preload" href="fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="style.css?v=202612131403">
+<link rel="stylesheet" href="style.css?v=202612141200">
 <script src="site.js?v=202612131403" defer></script>
 </head>
 <body>
@@ -142,7 +142,7 @@ remote D1 database. Ask the user to run it themselves if it is really intended.<
         <div class="row-text">
           <span class="num">01</span>
           <h3>Find</h3>
-          <p>Scans your project, CLI logins, agent configs and shell history. Shows which keys each agent can reach. Offline.</p>
+          <p>Scans your project, CLI logins, agent configs, shell history and the environment your agent inherits. Shows which keys each agent can reach. Offline.</p>
           <code class="cmd">agentkeyscope scan</code>
         </div>
       </article>
@@ -247,6 +247,32 @@ remote D1 database. Ask the user to run it themselves if it is really intended.<
         </tbody>
       </table>
     </div>
+  </section>
+
+  <section class="keys" aria-labelledby="keys-title">
+    <h2 id="keys-title">What counts as a key</h2>
+    <p>Anything that lets a program act as you at a service. Many carry your full rights, admin included, and an agent with file access can read them just by opening the file.</p>
+    <table>
+      <thead><tr><th>Kind</th><th>What it is</th><th>Example</th></tr></thead>
+      <tbody>
+        <tr><td>API key or token</td><td>A string you create in a dashboard and paste into config</td><td><code>sk_live_…</code>, <code>ghp_…</code>, a Cloudflare API token</td></tr>
+        <tr><td>OAuth token</td><td>Saved by a CLI when you log in, often valid for months</td><td><code>gh auth login</code>, <code>wrangler login</code>, <code>gcloud auth login</code></td></tr>
+        <tr><td>Service account file</td><td>A JSON file a server uses to log in to Google Cloud or Firebase</td><td><code>firebase-adminsdk-….json</code></td></tr>
+        <tr><td>Private key</td><td>A PEM or <code>.p8</code> file used to sign or decrypt</td><td>TLS keys, Apple keys, bank API keys</td></tr>
+        <tr><td>Secret in config</td><td>A password in a connection string, or a token in an MCP server's <code>env</code> block</td><td><code>postgres://user:pass@…</code></td></tr>
+      </tbody>
+    </table>
+  </section>
+
+  <section class="rules" aria-labelledby="vault-title">
+    <h2 id="vault-title">In <code>.env</code> or a vault?</h2>
+    <ul>
+      <li><code>.env</code><span>A file, so <code>scan</code> finds it. Keeping it out of git stops leaks to GitHub, not to an agent working in the same folder.</span></li>
+      <li><code>vault</code><span>1Password, Keychain, HashiCorp Vault, Doppler, AWS Secrets Manager. While a secret stays in the vault, no file read reaches it. That's the safest place, and <code>scan</code> doesn't need to look inside.</span></li>
+      <li><code>export</code><span>Once <code>op run</code>, <code>doppler run</code>, direnv or an <code>export</code> line puts it in your shell, every agent started from that shell inherits it. File rules can't hide it. <code>scan</code> reads the environment it runs in, so run it where you start your agent.</span></li>
+      <li><code>logged-in CLI</code><span>A signed-in <code>op</code>, <code>vault</code> or <code>gh</code> hands out secrets on request, e.g. <code>gh auth token</code>. Not checked yet.</span></li>
+      <li><code>CI, servers</code><span>Secrets that live only in CI or on your servers never sit on your laptop. Out of scope.</span></li>
+    </ul>
   </section>
 
   <section class="rules" aria-label="What leaves your machine">

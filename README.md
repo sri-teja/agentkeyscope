@@ -12,8 +12,8 @@ Needs Node.js 22.18+.
 
 ```bash
 npm install -g agentkeyscope
-agentkeyscope scan                 # the current folder, plus well-known files in your home folder
-agentkeyscope scan ~/code/app --no-home
+agentkeyscope scan                 # the current folder, well-known files in your home folder, and your environment
+agentkeyscope scan ~/code/app --no-home --no-env
 agentkeyscope scan --check         # also ask each provider what each key can do
 agentkeyscope scan --json
 ```
@@ -92,6 +92,27 @@ It is a safety net, not a sandbox: a determined command can be written in ways i
 
 - **Your project folder:** every text file, skipping dependencies, build output and binaries.
 - **Your home folder:** cloud CLI logins (AWS, Google Cloud, GitHub, Cloudflare Wrangler, Supabase), `.netrc`, `.npmrc`, Docker logins, agent and MCP configs (Claude Code, Claude desktop, Cursor, Codex, Gemini CLI), and shell history and profiles.
+- **Your environment:** the variables of the shell you run it in, which is what an agent started from that shell inherits. Run it where you start your agent. `--no-env` skips this.
+
+### What counts as a key
+
+Anything that lets a program act as you at a service:
+
+| Kind | What it is | Example |
+| --- | --- | --- |
+| API key or token | A string you create in a dashboard and paste into config | `sk_live_…`, `ghp_…`, a Cloudflare API token |
+| OAuth token | Saved by a CLI when you log in, often valid for months | `gh auth login`, `wrangler login`, `gcloud auth login` |
+| Service account file | A JSON file a server uses to log in to Google Cloud or Firebase | `firebase-adminsdk-….json` |
+| Private key | A PEM or `.p8` file used to sign or decrypt | TLS keys, Apple keys, bank API keys |
+| Secret in config | A password in a connection string, or a token in an MCP server's `env` block | `postgres://user:pass@…` |
+
+### In `.env` or a vault?
+
+- **`.env`:** a file, so `scan` finds it. Keeping it out of git stops leaks to GitHub, not to an agent working in the same folder.
+- **A vault** (1Password, Keychain, HashiCorp Vault, Doppler, AWS Secrets Manager): while a secret stays in the vault, no file read reaches it. That's the safest place, and `scan` doesn't need to look inside.
+- **Exported:** once `op run`, `doppler run`, direnv or an `export` line puts a secret in your shell, every agent started from that shell inherits it, whatever its file rules say. `scan` reports these as `$NAME (environment)`, and `fix` shows how to start the agent without them.
+- **A logged-in CLI:** a signed-in `op`, `vault` or `gh` hands out secrets on request, e.g. `gh auth token`. Not checked yet.
+- **CI and servers:** secrets that live only there never sit on your laptop. Out of scope.
 
 ## What it checks
 
