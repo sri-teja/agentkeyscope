@@ -1,6 +1,6 @@
 {
   "name": "agentkeyscope",
-  "version": "0.1.1",
+  "version": "0.2.0",
   "description": "See what your coding agent can reach: find the credentials on your machine, check what each one can really do, and narrow them.",
   "license": "MIT",
   "type": "module",
