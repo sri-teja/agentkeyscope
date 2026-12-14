@@ -483,3 +483,7 @@ h1 { font-size: clamp(32px, 4.2vw, 48px); line-height: 1.05; letter-spacing: -0.
 
 /* What counts as a key */
 .keys p { margin: 0 0 16px; color: var(--ink-2); font-size: 15px; max-width: 760px; }
+
+/* Hero: where keys usually sit */
+.key-pills { display: flex; flex-wrap: wrap; gap: 8px; list-style: none; margin: 20px 0 0; padding: 0; max-width: 640px; }
+.key-pills li { padding: 4px 10px; border: 1px solid var(--line-2); border-radius: 999px; background: var(--sand); color: var(--ink-2); font: 500 12px var(--mono); }
