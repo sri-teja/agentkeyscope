@@ -487,3 +487,14 @@ h1 { font-size: clamp(32px, 4.2vw, 48px); line-height: 1.05; letter-spacing: -0.
 /* Hero: where keys usually sit */
 .key-pills { display: flex; flex-wrap: wrap; gap: 8px; list-style: none; margin: 20px 0 0; padding: 0; max-width: 640px; }
 .key-pills li { padding: 4px 10px; border: 1px solid var(--line-2); border-radius: 999px; background: var(--sand); color: var(--ink-2); font: 500 12px var(--mono); }
+
+/* Coverage: one column grid for both tables, so Reach lines up with Found and Guard with Fix */
+.tables table { table-layout: fixed; }
+.tables th:first-child { width: 50%; }
+.t-agents th:nth-child(2) { width: 28%; }
+.t-providers th:nth-child(2), .t-providers th:nth-child(3) { width: 14%; }
+@media (max-width: 720px) {
+  .tables th:first-child { width: 38%; }
+  .t-agents th:nth-child(2) { width: 36%; }
+  .t-providers th:nth-child(2), .t-providers th:nth-child(3) { width: 18%; }
+}
